@@ -1,503 +1,1289 @@
+l
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Консолідований довідник стану виконання міжнародних інструментів у сфері водного транспорту України (станом на 30.07.2026)" />
-  <meta name="theme-color" content="#0c2340" />
-  <title>Консолідований довідник — виконання міжнародних інструментів МВВТ</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap');
-    :root {
-      --navy: #0c2340; --deep: #071629; --gold: #c59b27; --gold-soft: #f3d06b;
-      --bg: #f1f5f9; --card: #fff; --bd: #e2e8f0; --accent: #0f3d6e;
-    }
-    body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: #0f172a; }
-    .serif { font-family: 'Source Serif 4', Georgia, serif; }
-    .crest { background: linear-gradient(105deg, #071629 0%, #0c2340 50%, #12355b 100%); border-bottom: 3px solid var(--gold); }
-    .panel { background: var(--card); border: 1px solid var(--bd); border-radius: 12px; box-shadow: 0 1px 2px rgba(12,35,64,.04); }
-    .panel-h { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s; }
-    .panel-h:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -12px rgba(12,35,64,.18); }
-    .chip { transition: all .15s; }
-    .chip.active { background: var(--navy) !important; color: #fff !important; border-color: var(--navy) !important; }
-    .status-implemented { background: #dcfce7; color: #166534; }
-    .status-partial { background: #fef9c3; color: #854d0e; }
-    .status-not_implemented { background: #fee2e2; color: #991b1b; }
-    .status-unknown { background: #f1f5f9; color: #475569; }
-    .status-pending { background: #e0e7ff; color: #3730a3; }
-    mark { background: #fef08a; border-radius: 2px; padding: 0 2px; }
-    .skeleton { background: linear-gradient(90deg,#e2e8f0 25%,#f8fafc 50%,#e2e8f0 75%); background-size: 200% 100%; animation: sh 1.4s infinite; border-radius: 6px; }
-    @keyframes sh { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-    input:focus, select:focus, button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(15,61,110,.25); }
-    .tab-btn.active { border-bottom-color: var(--gold); color: #fff; }
-    .chart-box { position: relative; height: 220px; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Консолідований довідник стану виконання міжнародних інструментів у сфері водного транспорту України (станом на 30.07.2026)">
+<meta name="theme-color" content="#0c2340">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dir_theme")||"brand"}catch(e){document.documentElement.dataset.theme="brand"}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚓</text></svg>">
+<title>Департамент МВВТ — Консолідований довідник</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prop-types@15.8.1/prop-types.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-is@18.3.1/umd/react-is.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/recharts@2.12.7/umd/Recharts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+  window.APP_CONFIG = {
+    DATA_URL: "./directory.json",
+    SUPABASE_URL: "https://bwbbchtyrjuapmgffwnb.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_QN5a5daGNsZSsj8jG7kUTA_RA3osyNZ"
+  };
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--navy:#0c2340;--deep:#071629;--gold:#c59b27;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--bd:#e2e8f0;--grid:#e2e8f0;--focus:#0f3d6e;--chart-1:#0f3d6e;--chart-2:#c59b27;--chart-3:#2a9d8f;--chart-4:#64748b;--chart-5:#7c3aed;--chart-6:#e76f51;--chart-7:#94a3b8}
+html{font-size:calc(clamp(15px,13px + .45vw,19px) * var(--fs,1));scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.bar{background:linear-gradient(90deg,#071629,#0c2340 55%,#12355b);border-bottom:3px solid var(--gold)}
+.hero{background:radial-gradient(1200px 400px at 85% -10%,#1d4f86 0,transparent 60%),linear-gradient(135deg,#071629,#0c2340);position:relative;overflow:hidden}
+.wave{position:absolute;inset:auto 0 0 0;height:90px;opacity:.18}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 1px 2px rgba(12,35,64,.04)}
+.lift{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s,border-color .2s}
+.lift:hover{transform:translateY(-3px);border-color:#0f3d6e;box-shadow:0 12px 24px -12px rgba(12,35,64,.25)}
+.sec-card.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(197,155,39,.35)}
+.tab-pill{transition:all .15s}
+.tab-pill.on{background:#0c2340;color:#fff;border-color:#0c2340}
+.st-implemented{background:#dcfce7;color:#166534}
+.st-partial{background:#fef9c3;color:#854d0e}
+.st-not_implemented{background:#fee2e2;color:#991b1b}
+.st-unknown{background:#f1f5f9;color:#475569}
+.st-pending{background:#e0e7ff;color:#3730a3}
+mark{background:#fde68a;border-radius:3px;padding:0 1px}
+.sk{background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px}
+@keyframes sk{to{background-position:-200% 0}}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.12);opacity:0;transition:opacity .12s;white-space:nowrap}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Теми: brand • light • dark */
+.recharts-text,.recharts-cartesian-axis-tick-value{fill:var(--muted)}
+#themeGroup [aria-pressed=true]{background:#c59b27!important;color:#071629!important}
+[data-theme=light]{--bg:#f8fafc;--bd:#d9e2ec}
+[data-theme=light] :is(#siteHeader,.hero),[data-theme=light] :is(#siteHeader,.hero) .text-white{color:#0c2340!important}
+[data-theme=light] #siteHeader{background:#fff}
+[data-theme=light] .hero{background:linear-gradient(135deg,#e6eef8,#fff)}
+[data-theme=light] :is(#siteHeader,.hero) [class*="bg-white/"]{background:rgba(12,35,64,.07)!important}
+[data-theme=light] :is(#siteHeader,.hero) [class*="border-white/"]{border-color:rgba(12,35,64,.22)!important}
+[data-theme=light] :is(#siteHeader,.hero) [class*="text-sky-"],[data-theme=light] #siteHeader .text-slate-200{color:#475569!important}
+[data-theme=light] :is(#siteHeader,.hero) [class*="text-[#f3d06b]"]{color:#8a6a10!important}
+[data-theme=light] #siteHeader [class*="bg-[#071629]"]{background:#eef3f9!important}
+[data-theme=light] #siteHeader [class*="bg-[#14375f]"]{background:#e6eef8!important}
+[data-theme=light] #siteHeader .text-emerald-200{color:#047857!important}
+[data-theme=light] #loginOpenBtn{border:1px solid #0c2340}
+[data-theme=light] #logoutBtn{color:#fff!important}
+[data-theme=light] #siteFooter{background:#fff!important;color:#334155!important}
+[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#0a0a0a;--text:#fff;--muted:#d1d5db;--bd:#9ca3af;--grid:#374151;--focus:#ffd400;--chart-1:#ffd400;--chart-2:#38bdf8;--chart-3:#4ade80;--chart-4:#e5e7eb;--chart-5:#c084fc;--chart-6:#fb923c;--chart-7:#9ca3af}
+[data-theme=dark] :is(#siteHeader,.hero){background:#000!important;color:#fff}
+[data-theme=dark] #siteHeader{border-bottom-color:#ffd400}
+[data-theme=dark] #siteHeader :is([class*="bg-[#071629]"],[class*="bg-[#14375f]"]){background:#000!important}
+[data-theme=dark] :is(#siteHeader,.hero) [class*="border-white/"]{border-color:#fff!important}
+[data-theme=dark] [class*="text-sky-"]{color:#e5e7eb!important}
+[data-theme=dark] #siteFooter{background:#000!important;color:#fff!important;border-top-color:#ffd400}
+[data-theme=dark] .bg-white{background:var(--card)!important}
+[data-theme=dark] :is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-sky-50"]){background:#111!important;border-color:#ffd400!important}
+[data-theme=dark] [class*="bg-rose-50"]{background:#220000!important;border-color:#ff8a8a!important}
+[data-theme=dark] [class*="text-slate-"]{color:#e5e7eb!important}
+[data-theme=dark] :is([class*="text-[#0c2340]"],[class*="text-[#0f3d6e]"],[class*="text-amber-800"]){color:#ffd400!important}
+[data-theme=dark] [class*="text-emerald-"]{color:#4ade80!important}
+[data-theme=dark] [class*="text-rose-"]{color:#ff8a8a!important}
+[data-theme=dark] [class*="bg-[#0c2340]"],[data-theme=dark] .tab-pill.on{background:#ffd400!important;color:#000!important;border-color:#ffd400!important}
+[data-theme=dark] :is([class*="border-slate-"],.border-b,.border-t){border-color:#555!important}
+[data-theme=dark] .divide-y>*{border-color:#444!important}
+[data-theme=dark] :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea)[class]{background:#000!important;color:#fff!important;border-color:#9ca3af!important}
+[data-theme=dark] tr.row:hover{background:#1a1a1a!important}
+[data-theme=dark] mark{background:#ffd400;color:#000}
+[data-theme=dark] .sk{background:#222}
+[data-theme=dark] #toast{background:#ffd400;color:#000}
+[data-theme=dark] .st-implemented{background:#052e16;color:#4ade80}
+[data-theme=dark] .st-partial{background:#422006;color:#fde047}
+[data-theme=dark] .st-not_implemented{background:#450a0a;color:#fca5a5}
+[data-theme=dark] .st-unknown{background:#1e293b;color:#cbd5e1}
+@media print{header,.hero,#secSection,#tabsSection,#search,footer,#upBtn,#moreBtn,#analytics,#cardsContainer,th:last-child,td:last-child{display:none!important}#listContainer{display:block!important;border:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
+<a href="#search" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-white text-[#0c2340] font-bold px-3 py-2 rounded">До пошуку</a>
 
-<header class="crest text-white sticky top-0 z-40">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-11 h-11 rounded-lg bg-[#14375f] border border-[#c59b27]/70 flex flex-col items-center justify-center shrink-0">
-        <span class="text-[9px] tracking-widest uppercase text-[#f3d06b] font-bold">ДОВ</span>
-        <span class="text-xs font-extrabold text-white">МВВТ</span>
-      </div>
-      <div class="min-w-0">
-        <div class="text-[11px] uppercase tracking-wider font-semibold text-[#f3d06b]">Консолідований довідник · станом на 30.07.2026</div>
-        <h1 class="text-sm sm:text-base font-bold truncate">Стан виконання міжнародних інструментів у сфері водного транспорту України</h1>
-      </div>
-    </div>
-    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-      <button id="langBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15">UA + EN</button>
-      <button id="exportBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15">CSV</button>
-      <span id="loadStatus" class="text-sky-200 px-2">Завантаження…</span>
-    </div>
+<header id="siteHeader" class="bar text-white sticky top-0 z-40">
+ <div class="bg-[#071629] border-b border-white/10"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-3 text-[0.6875rem] sm:text-xs">
+  <span class="min-w-0 font-semibold leading-tight text-[#f3d06b]">Міністерство з відновлення, інфраструктури та транспорту України</span>
+  <span class="shrink-0 flex items-center gap-2 text-sky-100 tabular-nums" role="timer" aria-label="Київський час"><span id="kyivDate" class="hidden sm:inline"></span><b id="kyivTime">--:--:--</b><span class="text-sky-300">Київ</span></span>
+ </div></div>
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <a href="#top" class="flex items-center gap-3 min-w-0">
+   <div class="w-10 h-10 rounded-lg bg-[#14375f] border border-[#c59b27]/70 grid place-items-center text-lg">⚓</div>
+   <div class="min-w-0"><div class="text-[0.625rem] uppercase tracking-widest font-semibold text-[#f3d06b] flex gap-2"><span>Консолідований довідник</span><span id="syncStatus" class="normal-case tracking-normal text-sky-200 truncate">Ініціалізація…</span></div>
+   <div class="text-sm sm:text-base font-bold truncate">Виконання міжнародних інструментів — МВВТ</div></div>
+  </a>
+  <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+   <span id="themeGroup" class="inline-flex rounded-lg border border-white/20 overflow-hidden" role="group" aria-label="Тема оформлення">
+    <button data-theme-set="brand" class="px-2.5 py-2 bg-white/10 hover:bg-white/20" title="Міністерська (за замовчуванням)" aria-label="Міністерська тема">🏛</button>
+    <button data-theme-set="light" class="px-2.5 py-2 bg-white/10 hover:bg-white/20" title="Світла" aria-label="Світла тема">☀</button>
+    <button data-theme-set="dark" class="px-2.5 py-2 bg-white/10 hover:bg-white/20" title="Темна контрастна" aria-label="Темна контрастна тема">◐</button></span>
+   <span class="inline-flex rounded-lg border border-white/20 overflow-hidden" role="group" aria-label="Розмір шрифту">
+    <button id="fsDown" class="px-2.5 py-2 bg-white/10 hover:bg-white/20" aria-label="Зменшити шрифт">A−</button>
+    <button id="fsReset" class="px-2 py-2 bg-white/5 hover:bg-white/20 tabular-nums min-w-[3.2rem]" title="Скинути до авто-розміру" aria-label="Авто-розмір шрифту">100%</button>
+    <button id="fsUp" class="px-2.5 py-2 bg-white/10 hover:bg-white/20 text-sm" aria-label="Збільшити шрифт">A+</button></span>
+   <button id="viewModeBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20">Вигляд: Таблиця</button>
+   <button id="langBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20">UA + EN</button>
+   <button id="exportCsvBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20">⤓ Експорт</button>
+   <button id="saveJsonBtn" class="hidden px-3 py-2 rounded-lg bg-emerald-600/90 hover:bg-emerald-600 text-white font-bold" title="Завантажити оновлений directory.json">💾 directory.json</button>
+   <button id="resetEditsBtn" class="hidden px-3 py-2 rounded-lg bg-white/15 border border-white/30" title="Скинути локальні правки">↺</button>
+   <button id="importBtn" class="hidden px-3 py-2 rounded-lg bg-white/15 border border-white/30 font-bold">⤒ Імпорт CSV</button>
+   <button id="newActBtn" class="hidden px-3 py-2 rounded-lg bg-[#c59b27] text-[#071629] font-bold">+ Новий запис</button>
+   <div id="guestControls"><button id="loginOpenBtn" class="px-3 py-2 rounded-lg bg-white text-[#0c2340] font-bold">Вхід редактора</button></div>
+   <div id="staffControls" class="hidden items-center gap-2"><span class="px-2 py-1 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Редактор</span><span id="staffEmail" class="hidden xl:inline text-slate-200 max-w-[160px] truncate"></span><button id="logoutBtn" class="px-3 py-2 rounded-lg bg-rose-600/90 text-white">Вийти</button></div>
   </div>
-  <!-- Tabs -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto text-xs font-semibold border-t border-white/10">
-    <button type="button" data-tab="overview" class="tab-btn active px-4 py-2.5 border-b-2 border-transparent text-sky-100 hover:text-white">Огляд</button>
-    <button type="button" data-tab="instruments" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-sky-100 hover:text-white">Міжнародні інструменти</button>
-    <button type="button" data-tab="national" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-sky-100 hover:text-white">Національні НПА</button>
-    <button type="button" data-tab="recommendations" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-sky-100 hover:text-white">Рекомендації</button>
-  </div>
+ </div>
 </header>
 
-<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+<section id="top" class="hero text-white">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid lg:grid-cols-5 gap-8 items-center relative z-10">
+  <div class="lg:col-span-3 hv">
+   <span class="inline-block text-[0.6875rem] uppercase tracking-widest font-bold text-[#f3d06b] border border-[#c59b27]/50 rounded-full px-3 py-1">Київ • 2026 • станом на 30.07.2026</span>
+   <h1 class="mt-4 text-3xl sm:text-4xl font-extrabold leading-tight">Консолідований довідник стану виконання міжнародних інструментів у сфері водного транспорту</h1>
+   <p class="mt-3 text-sky-100/90 text-sm sm:text-base max-w-2xl">Систематизований облік конвенцій, кодексів, директив і стандартів (IMO, EU, CESNI, DC, UNECE, UN, ILO, IHO, IALA), пов’язаних національних НПА та плану імплементації.</p>
+   <div class="mt-5 flex flex-wrap gap-3">
+    <a href="#search" class="px-5 py-2.5 rounded-lg bg-[#c59b27] hover:bg-[#d6ab32] text-[#071629] font-bold text-sm">Знайти інструмент</a>
+    <button id="aboutBtn" class="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 font-semibold text-sm">Про довідник</button>
+   </div>
+  </div>
+  <div class="lg:col-span-2 grid grid-cols-2 gap-3 hv">
+   <div class="rounded-xl bg-white/10 border border-white/15 p-4"><div id="kpiLabel1" class="text-[0.6875rem] uppercase tracking-wider text-sky-200">Усього в реєстрі</div><div id="kpiTotalActs" class="text-3xl font-extrabold tabular-nums">0</div></div>
+   <div class="rounded-xl bg-white/10 border border-white/15 p-4"><div class="text-[0.6875rem] uppercase tracking-wider text-sky-200">У вибірці</div><div id="kpiFilteredActs" class="text-3xl font-extrabold tabular-nums text-[#f3d06b]">0</div></div>
+   <div class="rounded-xl bg-white/10 border border-white/15 p-4"><div id="kpiLabel3" class="text-[0.6875rem] uppercase tracking-wider text-sky-200">Імплементовано</div><div id="kpiImpl" class="text-3xl font-extrabold tabular-nums">0</div></div>
+   <div class="rounded-xl bg-white/10 border border-white/15 p-4"><div class="text-[0.6875rem] uppercase tracking-wider text-sky-200">Закріплено</div><div id="kpiPinned" class="text-3xl font-extrabold tabular-nums">0</div></div>
+  </div>
+ </div>
+ <svg class="wave" viewBox="0 0 1200 90" preserveAspectRatio="none"><path id="wavePath" fill="var(--bg)" d="M0 50 C200 10 400 90 600 50 S1000 10 1200 50 V90 H0Z"/></svg>
+</section>
 
-  <!-- OVERVIEW -->
-  <section id="tab-overview" class="space-y-5">
-    <div class="panel p-4 sm:p-5">
-      <h2 class="text-sm font-bold text-[#0c2340] mb-2">Про довідник</h2>
-      <p class="text-sm text-slate-700 leading-relaxed serif">
-        Консолідований довідник стану виконання міжнародних інструментів у сфері водного транспорту України
-        містить національні НПА та нормативні документи, дотичні до морського і внутрішнього водного транспорту,
-        а також діючі міжнародні інструменти (конвенції, угоди, кодекси, керівництва) організацій, учасницею яких є Україна,
-        <strong>станом на 30 липня 2026 року</strong>. Мета — аналіз нормативно-правової бази, облік зобов’язань
-        (держави порту, прапора, прибережної держави) та планування імплементації.
-      </p>
-      <p class="text-xs text-slate-500 mt-2">Сектор аналітичного забезпечення та конвенційних зобов’язань · тел. +380 44 351 48 26</p>
-    </div>
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8 flex-1">
+ <div id="errorBanner" class="hidden rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 font-medium"></div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="panel panel-h p-4 border-l-4 border-l-[#0c2340]">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Інструментів</div>
-        <div id="kpiInstr" class="mt-1 text-3xl font-extrabold text-[#0c2340] tabular-nums">—</div>
-      </div>
-      <div class="panel panel-h p-4 border-l-4 border-l-emerald-600">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Імплементовано</div>
-        <div id="kpiImpl" class="mt-1 text-3xl font-extrabold text-emerald-800 tabular-nums">—</div>
-      </div>
-      <div class="panel panel-h p-4 border-l-4 border-l-amber-500">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Частково</div>
-        <div id="kpiPartial" class="mt-1 text-3xl font-extrabold text-amber-800 tabular-nums">—</div>
-      </div>
-      <div class="panel panel-h p-4 border-l-4 border-l-rose-500">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Не імплементовано</div>
-        <div id="kpiNot" class="mt-1 text-3xl font-extrabold text-rose-800 tabular-nums">—</div>
-      </div>
-    </div>
+ <section id="tabsSection" aria-label="Реєстри довідника" class="flex flex-wrap gap-2">
+  <button data-tab="instruments" class="tab-pill on px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">🌐 Міжнародні інструменти <span id="cntInstr" class="ml-1 opacity-75 tabular-nums">0</span></button>
+  <button data-tab="national" class="tab-pill px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">📜 Національні НПА <span id="cntNat" class="ml-1 opacity-75 tabular-nums">0</span></button>
+  <button data-tab="recommendations" class="tab-pill px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">📝 Рекомендації <span id="cntRec" class="ml-1 opacity-75 tabular-nums">0</span></button>
+ </section>
 
-    <div class="grid lg:grid-cols-2 gap-4">
-      <div class="panel p-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Статус імплементації (усі організації)</h3>
-        <div class="chart-box"><canvas id="chartStatus"></canvas></div>
-      </div>
-      <div class="panel p-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Інструменти за організаціями</h3>
-        <div class="chart-box"><canvas id="chartOrg"></canvas></div>
-      </div>
-    </div>
+ <section id="secSection" aria-label="Категорії">
+  <div class="flex items-end justify-between mb-3"><div><h2 id="secHeading" class="text-lg font-extrabold text-[#0c2340]">Міжнародні організації</h2><p id="secSub" class="text-xs text-slate-500">Оберіть організацію — перелік відфільтрується миттєво</p></div></div>
+  <div id="secCards" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+ </section>
 
-    <div class="panel p-4">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Організації</h3>
-      <div id="orgCards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </div>
-  </section>
+ <details id="analytics"><summary class="cursor-pointer select-none text-sm font-bold text-[#0c2340] py-1">📊 Аналітика: розподіл та статус виконання</summary><div class="grid md:grid-cols-2 gap-4 mt-3">
+  <div class="card p-5 relative"><div class="flex justify-between items-start"><div><h3 id="chart1Title" class="font-bold text-[#0c2340] text-sm">Розподіл за категоріями</h3><p class="text-xs text-slate-500">З урахуванням фільтрів</p></div><span id="chartHoverReadout" class="text-xs font-bold text-[#0f3d6e]"></span></div>
+   <div id="rcArea" class="hidden mt-3"></div>
+   <div id="areaWrap" class="relative mt-3"><svg id="areaSvg" role="img" aria-label="Діаграма" viewBox="0 0 520 190" class="w-full h-48"></svg><div id="tip" class="tip"></div></div>
+   <p id="chartFoot" class="text-xs text-slate-500 mt-2"></p></div>
+  <div id="pieCard" class="card p-5"><h3 id="chart2Title" class="font-bold text-[#0c2340] text-sm">Статус імплементації</h3><p class="text-xs text-slate-500">З урахуванням фільтрів</p><div id="rcPie" class="mt-2"></div><div id="pieLegend" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 mt-2"></div></div>
+ </div></details>
 
-  <!-- INSTRUMENTS -->
-  <section id="tab-instruments" class="hidden space-y-4">
-    <div class="panel p-4 sticky top-[108px] z-20 space-y-3">
-      <div class="grid md:grid-cols-12 gap-3">
-        <div class="md:col-span-5">
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Пошук</label>
-          <input id="instrSearch" type="search" placeholder="Назва, код, ключові слова…" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="md:col-span-3">
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Організація</label>
-          <select id="instrOrg" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"><option value="">Усі</option></select>
-        </div>
-        <div class="md:col-span-2">
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Імплементація</label>
-          <select id="instrStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="">Усі</option>
-            <option value="implemented">Імплементовано</option>
-            <option value="partial">Частково</option>
-            <option value="not_implemented">Не імплементовано</option>
-            <option value="unknown">Не визначено</option>
-          </select>
-        </div>
-        <div class="md:col-span-2">
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Обов’язковість</label>
-          <select id="instrMand" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="">Усі</option>
-            <option value="mandatory">Обов’язкові</option>
-            <option value="alternative">Альтернативні</option>
-          </select>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span id="instrCount" class="font-semibold text-slate-600">0 записів</span>
-        <button type="button" id="instrClear" class="font-bold text-[#0f3d6e] hover:underline">Скинути фільтри</button>
-      </div>
-    </div>
-    <div class="panel overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead>
-            <tr class="bg-[#0c2340] text-white text-[11px] uppercase tracking-wider">
-              <th class="py-3 px-3 w-20">Орг.</th>
-              <th class="py-3 px-3">Інструмент</th>
-              <th class="py-3 px-3 w-36">Статус</th>
-              <th class="py-3 px-3 w-28">Участь UA</th>
-            </tr>
-          </thead>
-          <tbody id="instrBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+ <section id="search" class="card p-4 sm:p-5 space-y-3">
+  <div class="grid md:grid-cols-12 gap-3">
+   <div class="md:col-span-6"><label for="searchBox" class="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 mb-1">Пошук <kbd class="ml-1 px-1.5 rounded border text-[0.625rem] text-slate-500">/</kbd></label>
+    <input id="searchBox" type="search" placeholder="Назва, код (1.3), номер, ключові слова…" class="fi w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
+   <div class="md:col-span-3"><label id="f1Label" for="filter1" class="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 mb-1">Організація</label><select id="filter1" class="fi w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm bg-white"></select></div>
+   <div class="md:col-span-3"><label id="f2Label" for="filter2" class="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 mb-1">Статус</label><select id="filter2" class="fi w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm bg-white"></select></div>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+   <div id="f3Wrap"><label id="f3Label" for="filter3" class="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 mb-1">Обов’язковість</label><select id="filter3" class="fi w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select></div>
+   <div id="f4Wrap"><label id="f4Label" for="filter4" class="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 mb-1">Переклад</label><select id="filter4" class="fi w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select></div>
+   <div><label for="sortSelect" class="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 mb-1">Сортування</label><select id="sortSelect" class="fi w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"><option value="code">За кодом / номером</option><option value="new">Спершу новіші</option><option value="old">Спершу старіші</option><option value="title">За абеткою</option></select></div>
+  </div>
+  <div id="chips" class="flex flex-wrap gap-2 text-xs"></div>
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-200">
+   <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer"><input id="onlyPinnedCheckbox" type="checkbox" class="rounded border-slate-300"> Лише закріплені</label>
+   <span id="resultInfo" class="text-slate-500" aria-live="polite"></span>
+   <span class="flex gap-4"><button id="shareBtn" class="font-bold text-[#0f3d6e] hover:underline">🔗 Поділитися вибіркою</button><button id="clearFiltersBtn" class="font-bold text-[#0f3d6e] hover:underline">Скинути фільтри</button></span>
+  </div>
+ </section>
 
-  <!-- NATIONAL -->
-  <section id="tab-national" class="hidden space-y-4">
-    <div class="panel p-4 sticky top-[108px] z-20 space-y-3">
-      <div class="grid md:grid-cols-12 gap-3">
-        <div class="md:col-span-6">
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Пошук</label>
-          <input id="natSearch" type="search" placeholder="Назва акта…" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="md:col-span-4">
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Домен</label>
-          <select id="natDomain" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"><option value="">Усі домени</option></select>
-        </div>
-        <div class="md:col-span-2 flex items-end">
-          <button type="button" id="natClear" class="w-full py-2 text-xs font-bold text-[#0f3d6e] hover:underline">Скинути</button>
-        </div>
-      </div>
-      <div id="natCount" class="text-xs font-semibold text-slate-600">0 записів</div>
-    </div>
-    <div class="panel overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead>
-            <tr class="bg-[#0c2340] text-white text-[11px] uppercase tracking-wider">
-              <th class="py-3 px-3 w-16">Дом.</th>
-              <th class="py-3 px-3">Акт / документ</th>
-              <th class="py-3 px-3 w-40">Орган</th>
-            </tr>
-          </thead>
-          <tbody id="natBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+ <section id="listContainer" class="card overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse">
+  <thead><tr id="tableHead" class="bg-[#0c2340] text-white text-xs uppercase tracking-wider"></tr></thead>
+  <tbody id="actsTbody" class="divide-y divide-slate-200 text-sm"></tbody></table></div></section>
+ <section id="cardsContainer" class="hidden grid-cols-1 md:grid-cols-2 gap-4"></section>
+ <div class="text-center"><button id="moreBtn" class="hidden px-6 py-2.5 rounded-lg bg-[#0c2340] text-white text-sm font-bold hover:bg-[#14375f]">Показати ще</button></div>
 
-  <!-- RECOMMENDATIONS -->
-  <section id="tab-recommendations" class="hidden space-y-4">
-    <div class="flex flex-wrap gap-2" id="recTypeChips">
-      <button type="button" data-rtype="" class="chip rec-chip active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white">Усі</button>
-      <button type="button" data-rtype="develop" class="chip rec-chip px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white">Розробити вперше</button>
-      <button type="button" data-rtype="update" class="chip rec-chip px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white">Оновити</button>
-      <button type="button" data-rtype="repeal" class="chip rec-chip px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white">Скасувати</button>
-    </div>
-    <div id="recCount" class="text-xs font-semibold text-slate-600"></div>
-    <div id="recList" class="space-y-3"></div>
-  </section>
+ <section id="notesCard" class="card p-5 text-xs text-slate-600 space-y-1.5" aria-label="Примітки"></section>
 </main>
 
-<footer class="bg-[#0c2340] text-slate-300 text-xs border-t-2 border-[#c59b27] mt-auto">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between gap-2">
-    <span>Міністерство з відновлення, інфраструктури та транспорту України · Сектор аналітичного забезпечення</span>
-    <span>Джерело: Консолідований довідник, 1-ша редакція, 30.07.2026</span>
+<footer id="siteFooter" class="fixed bottom-0 inset-x-0 z-40 bg-[#0c2340] text-slate-200 text-[0.6875rem] sm:text-xs border-t-2 border-[#c59b27]"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 text-center leading-snug">© 2026 Усі права захищено. Міністерство з відновлення, інфраструктури та транспорту України | Департамент морського та внутрішнього водного транспорту</div></footer>
+
+<button id="upBtn" class="fixed bottom-20 right-5 w-11 h-11 rounded-full bg-[#0c2340] text-white shadow-lg hidden z-30" aria-label="Нагору">↑</button>
+<div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg opacity-0 pointer-events-none transition z-50"></div>
+
+<!-- ДЕТАЛІ ЗАПИСУ -->
+<div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true"><div class="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+ <div class="flex justify-between items-start border-b pb-3 gap-3"><div class="min-w-0"><span id="detBadge" class="text-[0.625rem] font-bold uppercase tracking-widest text-[#c59b27]"></span><h2 id="detTitle" class="font-bold text-[#0c2340] text-base mt-0.5 leading-snug"></h2></div><button id="detClose" class="text-2xl leading-none text-slate-500 shrink-0" aria-label="Закрити">&times;</button></div>
+ <div id="detBody" class="text-sm space-y-3"></div>
+</div></div>
+
+<!-- ЕКСПОРТ -->
+<div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true"><div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4">
+ <div class="flex justify-between items-center"><h2 class="font-bold text-[#0c2340]">Експорт довідника</h2><button id="expClose" class="text-2xl leading-none text-slate-500" aria-label="Закрити">&times;</button></div>
+ <fieldset class="space-y-1.5 text-sm"><legend class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 mb-1">Що експортувати (поточна вкладка)</legend>
+  <label class="flex gap-2"><input type="radio" name="scope" value="all" checked> Усю поточну вкладку (<span data-n="all">0</span>)</label>
+  <label class="flex gap-2"><input type="radio" name="scope" value="filtered"> Поточну вибірку (<span data-n="filtered">0</span>)</label>
+  <label class="flex gap-2"><input type="radio" name="scope" value="pinned"> Закріплені (<span data-n="pinned">0</span>)</label></fieldset>
+ <div class="grid grid-cols-2 gap-2 text-sm font-bold">
+  <button data-fmt="docx" class="col-span-2 px-4 py-3 rounded-lg bg-[#0c2340] text-white hover:bg-[#14375f]">📄 Word (.docx) — як у друкованому довіднику</button>
+  <button data-fmt="csv" class="px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50">CSV / Excel</button>
+  <button data-fmt="json" class="px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50">JSON (вибірка)</button>
+  <button data-fmt="print" class="col-span-2 px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50">🖨 Друк / PDF</button></div>
+ <p class="text-[0.6875rem] text-slate-500">Word: альбомна A4, Times New Roman 12, титул, зміст, передмова, таблиці, примітки, нумерація сторінок.</p></div></div>
+
+<!-- ІМПОРТ CSV -->
+<div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true"><div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-3">
+ <div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-[#0c2340]">Масовий імпорт записів (CSV)</h2><button id="impClose" class="text-2xl leading-none text-slate-500" aria-label="Закрити">&times;</button></div>
+ <p id="impDesc" class="text-xs text-slate-600"></p>
+ <button id="impTpl" type="button" class="text-xs font-bold text-[#0f3d6e] hover:underline">Завантажити шаблон CSV</button>
+ <input id="impFile" type="file" accept=".csv,text/csv" class="block w-full text-sm">
+ <p id="impInfo" class="text-xs font-semibold text-slate-700"></p>
+ <div class="flex justify-end"><button id="impRun" disabled class="px-4 py-2 text-xs font-bold rounded-lg bg-[#0c2340] text-white disabled:opacity-40">Імпортувати</button></div></div></div>
+
+<!-- ПРО ДОВІДНИК -->
+<div id="aboutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true"><div class="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+ <div class="flex justify-between items-center border-b pb-3 mb-3"><h2 class="font-bold text-[#0c2340]" id="aboutTitle">Про довідник</h2><div class="flex gap-2 items-center"><button id="aboutLang" class="text-xs font-bold text-[#0f3d6e]">EN</button><button id="aboutClose" class="text-2xl leading-none text-slate-500" aria-label="Закрити">&times;</button></div></div>
+ <div id="aboutBody" class="text-sm text-slate-700 leading-relaxed space-y-3"></div></div></div>
+
+<!-- ВХІД РЕДАКТОРА -->
+<div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
+ <div class="bg-white rounded-xl border border-slate-300 max-w-md w-full p-6 shadow-2xl">
+  <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+   <div><span class="text-[0.625rem] font-bold uppercase tracking-widest text-[#c59b27]">Supabase Auth</span><h2 class="text-base font-bold text-[#0c2340]">Вхід керівника / редактора</h2></div>
+   <button id="loginCloseBtn" type="button" class="text-slate-500 hover:text-slate-700 text-xl leading-none" aria-label="Закрити">&times;</button>
   </div>
-</footer>
+  <p class="text-xs text-slate-600 mb-4 leading-relaxed">Введіть <strong>E-mail та пароль</strong> облікового запису редактора, створеного у <strong>Supabase → Authentication → Users</strong>. Після редагування ви зможете вивантажити оновлений <code>directory.json</code>.</p>
+  <form id="loginForm" class="space-y-3">
+   <div><label class="block text-xs font-bold text-slate-700 mb-1">E-mail</label><input id="authEmail" type="email" required placeholder="editor@department.gov.ua" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+   <div><label class="block text-xs font-bold text-slate-700 mb-1">Пароль</label><input id="authPassword" type="password" required placeholder="••••••••" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+   <p id="loginErrMsg" class="hidden text-xs text-rose-700 font-medium"></p>
+   <div class="flex justify-end gap-2 pt-2"><button type="button" id="loginCancelBtn" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700">Скасувати</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#0c2340] hover:bg-[#14375f] text-white">Увійти</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- РЕДАКТОР ЗАПИСУ -->
+<div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
+ <div class="bg-white rounded-xl border border-slate-300 max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4"><h2 id="editorTitle" class="text-base font-bold text-[#0c2340]">Новий запис</h2><button id="editorCloseBtn" type="button" class="text-slate-500 hover:text-slate-700 text-xl leading-none" aria-label="Закрити">&times;</button></div>
+  <form id="editorForm" class="space-y-4">
+   <input type="hidden" id="editId" />
+   <div id="editorFields" class="space-y-3"></div>
+   <p id="editorErrMsg" class="hidden text-xs text-rose-700 font-medium"></p>
+   <div class="flex justify-end gap-2 pt-2"><button type="button" id="editorCancelBtn" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700">Скасувати</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#0c2340] hover:bg-[#14375f] text-white">Зберегти</button></div>
+  </form>
+ </div>
+</div>
 
 <script>
-const DATA_URL = "./directory.json"; // place next to this file, or change path
-let DATA = null;
-let bilingual = true;
-let charts = { status: null, org: null };
-let recType = "";
+const { DATA_URL, SUPABASE_URL, SUPABASE_ANON_KEY } = window.APP_CONFIG;
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const M = window.Motion || {};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAGE = 40;
+const MODALS = ["loginModal", "editorModal", "aboutModal", "exportModal", "importModal", "detailModal"];
 
-const $ = (id) => document.getElementById(id);
-const esc = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const hl = (text, q) => {
-  if (!q || !text) return esc(text);
-  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})`, "gi");
-  return esc(text).replace(re, "<mark>$1</mark>");
+const ORG_ICONS = { IMO:"⚓", EU:"🇪🇺", CESNI:"🚢", DC:"🌊", UNECE:"🛤️", UN:"🌐", ILO:"👷", IHO:"🗺️", IALA:"🚨" };
+const DOM_ICONS = { 1:"🚢", 2:"⚙️", 3:"⚖️", 4:"🧭", 5:"📦", 6:"👨‍✈️", 7:"⚓", 8:"🗺️", 9:"🛟", 10:"🌊", 11:"🏗️" };
+const REC_META = {
+  develop: ["🆕", "Розробити вперше", "Develop new act"],
+  update:  ["🔄", "Оновити", "Update existing act"],
+  repeal:  ["🗑️", "Скасувати", "Repeal act"]
+};
+const ST_UA = { implemented:"Імплементовано", partial:"Частково", not_implemented:"Не імплементовано", pending:"Очікує", unknown:"Не визначено" };
+const TR_UA = { present:"Переклад є", missing:"Переклад відсутній" };
+const PART_UA = { party:"Учасниця", not_party:"Не учасниця", signatory:"Підписант", accession_pending:"Приєднання" };
+const MAND_UA = { mandatory:"Обов’язковий", alternative:"Альтернативний" };
+const INST_TYPE_UA = { convention:"Конвенція", amendment:"Поправка", code:"Кодекс", guidance:"Керівництво", circular:"Циркуляр", regulation:"Регламент", directive:"Директива", decision:"Рішення", agreement:"Угода", protocol:"Протокол", resolution:"Резолюція", standard:"Стандарт", other:"Інший документ" };
+
+const DOC = {
+  about: {
+    uk: [
+      "Про консолідований довідник",
+      [
+        "Консолідований довідник стану виконання міжнародних інструментів у сфері водного транспорту України (станом на 30 липня 2026 року) містить національні нормативно-правові акти та нормативні документи, дотичні до морського та внутрішнього водного транспорту, а також діючі міжнародні інструменти (конвенції, угоди, кодекси, директиви, регламенти, резолюції, керівництва) організацій, учасницею яких є Україна або до яких плануються зобов’язання.",
+        "Довідник призначений для системного аналізу нормативно-правової бази, обліку зобов’язань держави прапора, держави порту та прибережної держави, відстеження стану перекладу та планування нормопроєктної роботи.",
+        "У вкладці «Міжнародні інструменти» зібрано документи IMO, EU, CESNI, Дунайської комісії, UNECE, UN, ILO, IHO та IALA; у вкладці «Національні НПА» — відповідні акти України за 11 доменами; у вкладці «Рекомендації» — перелік актів до розроблення, оновлення чи скасування.",
+        "Розробник: Сектор аналітичного забезпечення та конвенційних зобов’язань Міністерства розвитку громад та територій України, тел. +380 44 351 48 26."
+      ]
+    ],
+    en: [
+      "About the Consolidated Directory",
+      [
+        "The Consolidated Directory on the status of implementation of international instruments in the field of water transport of Ukraine (as of July 30, 2026) compiles national legal acts and regulatory documents related to maritime and inland water transport, together with applicable international instruments (conventions, agreements, codes, EU directives and regulations, resolutions, guidelines).",
+        "The Directory supports systematic legal gap analysis, tracking of flag State, port State and coastal State obligations, translation monitoring, and legislative planning.",
+        "The 'International Instruments' tab covers IMO, EU, CESNI, Danube Commission, UNECE, UN, ILO, IHO and IALA instruments; 'National Acts' groups national legislation across 11 regulatory domains; 'Recommendations' provides prioritized actions to develop, update or repeal acts.",
+        "Developed by: Sector for Analytical Support and Convention Obligations, Ministry for Development of Communities and Territories of Ukraine, tel. +380 44 351 48 26."
+      ]
+    ]
+  },
+  notes: {
+    uk: [
+      "ПРИМІТКИ ТА ПОЗНАЧЕННЯ:",
+      "1 – Імплементовано / Частково / Не імплементовано: статус відображає фактичний рівень впровадження вимог міжнародного інструменту в національне законодавство станом на 30.07.2026.",
+      "2 – Обов’язковий інструмент: підлягає першочерговому виконанню в рамках міжнародних договорів України та системи аудиту ІМО (IMSAS / III Code).",
+      "3 – Альтернативна імплементація: рекомендаційний інструмент, імплементація якого здійснюється за рішенням адміністрації або в межах визнаної еквівалентності.",
+      "4 – Переклад: наявність офіційного чи робочого перекладу українською мовою."
+    ],
+    en: [
+      "NOTES AND LEGEND:",
+      "1 – Implemented / Partial / Not implemented: reflects the actual transposition status of the international instrument into national legislation as of 30.07.2026.",
+      "2 – Mandatory instrument: subject to mandatory enforcement under Ukraine's treaty obligations and IMO Member State Audit Scheme (IMSAS / III Code).",
+      "3 – Alternative implementation: recommendatory instrument implemented at the Administration's discretion or via recognized equivalence.",
+      "4 – Translation: availability of an official or working Ukrainian translation."
+    ]
+  }
 };
 
-const STATUS_UA = {
-  implemented: "Імплементовано",
-  partial: "Частково",
-  not_implemented: "Не імплементовано",
-  pending: "Очікує",
-  unknown: "Не визначено",
-  null: "Не визначено"
+let DATA = null, BASE_DATA = null, activeTab = "instruments", session = null;
+let bilingual = true, cards = false, shown = PAGE, aboutLang = "uk", filtered = [], urlState = {};
+let pinned = new Set(JSON.parse(localStorage.getItem("dir_pinned_items") || "[]"));
+const dom = Object.fromEntries([...document.querySelectorAll("[id]")].map(e => [e.id, e]));
+
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const toggle = (el, on) => { el.classList.toggle("hidden", !on); el.classList.toggle("flex", on); };
+const tup = c => String(c || "").split(".").map(n => Number(n) || 0);
+const fold = t => String(t || "").toLowerCase().replace(/[«»"“”„'’`№]/g, " ").replace(/\s+/g, " ").trim();
+function hl(text, q) {
+  const t = esc(text), k = String(q || "").trim().split(/\s+/).filter(Boolean);
+  return k.length ? t.replace(new RegExp("(" + k.map(x => esc(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "ig"), "<mark>$1</mark>") : t;
+}
+function toast(msg) { const t = dom.toast; t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1900); }
+function setError(m) { dom.errorBanner.innerHTML = m ? esc(m) + ' <button id="retryBtn" class="underline font-bold ml-2">Повторити</button>' : ""; dom.errorBanner.classList.toggle("hidden", !m); }
+function count(el, to) {
+  if (!window.anime || reduce) { el.textContent = to; return; }
+  const o = { v: Number(el.textContent) || 0 };
+  anime({ targets: o, v: to, round: 1, duration: 600, easing: "easeOutCubic", update: () => el.textContent = o.v });
+}
+function reveal(sel) {
+  if (reduce || !M.animate) return;
+  M.animate(sel, { opacity: [0, 1], transform: ["translateY(14px)", "none"] }, { delay: M.stagger ? M.stagger(0.03) : 0, duration: 0.4 });
+}
+function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+
+const domainName = n => DATA?.domains?.find(d => Number(d.number) === Number(n))?.name || `Домен ${n}`;
+const itemCode = a => a.item_number || a.section_code || "";
+const byCode = (x, y) => {
+  const a = tup(itemCode(x)), b = tup(itemCode(y));
+  for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; }
+  return String(x.id).localeCompare(String(y.id));
 };
-const PART_UA = { party: "Учасниця", not_party: "Не учасниця", signatory: "Підписант", accession_pending: "Доступ" };
-const REC_UA = { develop: "Розробити вперше", update: "Оновити", repeal: "Скасувати" };
 
-function statusClass(s) {
-  const k = s || "unknown";
-  return `status-${k} px-2 py-0.5 rounded text-[11px] font-semibold`;
+// ---------- Пошук і фільтрація ----------
+const hay = new WeakMap();
+function hayOf(x) {
+  if (hay.has(x)) return hay.get(x);
+  const s = activeTab === "instruments"
+    ? [x.organization_code, x.section_code, x.item_number, x.title_uk, x.title_original, x.status_raw, x.related_national_acts_raw, x.notes, x.subsection]
+    : activeTab === "national"
+    ? [x.domain_number, domainName(x.domain_number), x.act_type, x.title, x.act_number, x.issuing_authority, x.notes]
+    : [x.recommendation_type, x.act_title, x.rationale, x.related_instrument, x.priority, x.notes];
+  const v = fold(s.filter(Boolean).join(" ")); hay.set(x, v); return v;
 }
-
-function switchTab(name) {
-  document.querySelectorAll("[id^=tab-]").forEach(el => el.classList.add("hidden"));
-  const t = document.getElementById("tab-" + name);
-  if (t) t.classList.remove("hidden");
-  document.querySelectorAll(".tab-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === name);
-  });
+function currentCollection() {
+  return !DATA ? [] : activeTab === "instruments" ? DATA.instruments : activeTab === "national" ? DATA.national_acts : DATA.recommendations;
 }
+function getFiltered() {
+  const list = currentCollection();
+  const toks = fold(dom.searchBox.value).split(" ").filter(Boolean);
+  const f1 = dom.filter1.value, f2 = dom.filter2.value, f3 = dom.filter3.value, f4 = dom.filter4.value;
+  const pOnly = dom.onlyPinnedCheckbox.checked, so = dom.sortSelect.value;
 
-document.querySelectorAll(".tab-btn").forEach(b => {
-  b.addEventListener("click", () => switchTab(b.dataset.tab));
-});
-
-function renderOverview() {
-  const inst = DATA.instruments;
-  const by = (s) => inst.filter(i => (i.implementation_status || "unknown") === s).length;
-  $("kpiInstr").textContent = inst.length;
-  $("kpiImpl").textContent = by("implemented");
-  $("kpiPartial").textContent = by("partial");
-  $("kpiNot").textContent = by("not_implemented");
-
-  // status chart
-  const labels = ["Імплементовано", "Частково", "Не імплементовано", "Не визначено"];
-  const values = [by("implemented"), by("partial"), by("not_implemented"), by("unknown") + inst.filter(i => !i.implementation_status).length];
-  const colors = ["#16a34a", "#ca8a04", "#dc2626", "#94a3b8"];
-  if (charts.status) charts.status.destroy();
-  charts.status = new Chart($("chartStatus"), {
-    type: "doughnut",
-    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
-  });
-
-  // org chart
-  const orgCodes = DATA.organizations.map(o => o.code);
-  const orgTotals = orgCodes.map(c => inst.filter(i => i.organization_code === c).length);
-  if (charts.org) charts.org.destroy();
-  charts.org = new Chart($("chartOrg"), {
-    type: "bar",
-    data: {
-      labels: orgCodes,
-      datasets: [{ label: "Інструментів", data: orgTotals, backgroundColor: "#0f3d6e", borderRadius: 4 }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { ticks: { font: { size: 11 } } } }
+  const out = list.filter(x => {
+    if (pOnly && !pinned.has(String(x.id))) return false;
+    if (activeTab === "instruments") {
+      if (f1 && x.organization_code !== f1) return false;
+      if (f2) {
+        const st = x.implementation_status || "unknown";
+        if (st !== f2) return false;
+      }
+      if (f3 && x.mandatory_status !== f3) return false;
+      if (f4 && (x.translation_status || "missing") !== f4) return false;
+    } else if (activeTab === "national") {
+      if (f1 && String(x.domain_number) !== String(f1)) return false;
+      if (f2 && x.act_type !== f2) return false;
+      if (f3 && (x.issuing_authority || "") !== f3) return false;
+    } else {
+      if (f1 && x.recommendation_type !== f1) return false;
+      if (f2 && (x.priority || "") !== f2) return false;
     }
+    return toks.every(t => hayOf(x).includes(t));
   });
 
-  // org cards
-  $("orgCards").innerHTML = DATA.organizations.map(o => {
-    const items = inst.filter(i => i.organization_code === o.code);
-    const impl = items.filter(i => i.implementation_status === "implemented").length;
-    const part = items.filter(i => i.implementation_status === "partial").length;
-    const notI = items.filter(i => i.implementation_status === "not_implemented").length;
-    return `<button type="button" data-org="${esc(o.code)}" class="org-card text-left panel panel-h p-3">
-      <div class="font-bold text-[#0c2340] text-sm">${esc(o.code)}</div>
-      <div class="text-xs text-slate-600 mt-0.5 line-clamp-2">${esc(o.name_uk)}</div>
-      <div class="mt-2 flex flex-wrap gap-1 text-[10px] font-semibold">
-        <span class="px-1.5 py-0.5 rounded bg-slate-100">${items.length} усього</span>
-        <span class="px-1.5 py-0.5 rounded status-implemented">${impl}</span>
-        <span class="px-1.5 py-0.5 rounded status-partial">${part}</span>
-        <span class="px-1.5 py-0.5 rounded status-not_implemented">${notI}</span>
-      </div>
-    </button>`;
+  if (so === "new" || so === "old") {
+    const dt = x => x.effective_date || x.adoption_date || x.act_date || "";
+    out.sort((a, b) => so === "new"
+      ? dt(b).localeCompare(dt(a)) || byCode(a, b)
+      : (dt(a) || "9").localeCompare(dt(b) || "9") || byCode(a, b));
+  } else if (so === "title") {
+    const tt = x => x.title_uk || x.title_original || x.title || x.act_title || "";
+    out.sort((a, b) => tt(a).localeCompare(tt(b), "uk"));
+  } else if (activeTab === "instruments") {
+    out.sort(byCode);
+  }
+  return out;
+}
+
+// ---------- URL-стан ----------
+function syncUrl() {
+  const p = new URLSearchParams();
+  if (activeTab !== "instruments") p.set("tab", activeTab);
+  if (dom.searchBox.value) p.set("q", dom.searchBox.value);
+  if (dom.filter1.value) p.set("f1", dom.filter1.value);
+  if (dom.filter2.value) p.set("f2", dom.filter2.value);
+  if (dom.filter3.value) p.set("f3", dom.filter3.value);
+  if (dom.filter4.value) p.set("f4", dom.filter4.value);
+  if (dom.onlyPinnedCheckbox.checked) p.set("p", "1");
+  if (dom.sortSelect.value !== "code") p.set("so", dom.sortSelect.value);
+  history.replaceState(null, "", p.toString() ? "#?" + p : location.pathname + location.search);
+}
+function readUrl() {
+  const p = new URLSearchParams(location.hash.replace(/^#\??/, ""));
+  const t = p.get("tab");
+  if (["instruments", "national", "recommendations"].includes(t)) activeTab = t;
+  dom.searchBox.value = p.get("q") || "";
+  if (p.get("p") === "1") dom.onlyPinnedCheckbox.checked = true;
+  if (p.get("so")) dom.sortSelect.value = p.get("so");
+  urlState = { f1: p.get("f1") || "", f2: p.get("f2") || "", f3: p.get("f3") || "", f4: p.get("f4") || "" };
+}
+
+// ---------- Конфігурація фільтрів по вкладках ----------
+function setupTabControls() {
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === activeTab));
+  const keep = urlState; urlState = {};
+
+  if (activeTab === "instruments") {
+    dom.secHeading.textContent = "Міжнародні організації";
+    dom.secSub.textContent = "Оберіть організацію — перелік відфільтрується миттєво";
+    dom.kpiLabel1.textContent = "Інструментів у реєстрі";
+    dom.kpiLabel3.textContent = "Імплементовано";
+    dom.f1Label.textContent = "Організація";
+    dom.f2Label.textContent = "Імплементація";
+    dom.f3Label.textContent = "Обов’язковість";
+    dom.f4Label.textContent = "Переклад";
+    dom.f3Wrap.classList.remove("hidden");
+    dom.f4Wrap.classList.remove("hidden");
+    dom.filter1.innerHTML = `<option value="">Усі організації</option>` + DATA.organizations.map(o => `<option value="${esc(o.code)}">${esc(o.code)} — ${esc(o.name_uk)}</option>`).join("");
+    dom.filter2.innerHTML = `<option value="">Усі статуси</option><option value="implemented">Імплементовано</option><option value="partial">Частково</option><option value="not_implemented">Не імплементовано</option><option value="unknown">Не визначено</option>`;
+    dom.filter3.innerHTML = `<option value="">Усі</option><option value="mandatory">Обов’язкові</option><option value="alternative">Альтернативні</option>`;
+    dom.filter4.innerHTML = `<option value="">Усі</option><option value="present">Переклад є</option><option value="missing">Переклад відсутній</option>`;
+    dom.tableHead.innerHTML = `<th class="py-3 px-4 w-24">Орг. / Код</th><th class="py-3 px-4">Міжнародний інструмент</th><th class="py-3 px-4 w-44">Стан / Переклад</th><th class="py-3 px-4 w-40 text-right">Дії</th>`;
+  } else if (activeTab === "national") {
+    dom.secHeading.textContent = "Тематичні домени НПА";
+    dom.secSub.textContent = "Оберіть домен — перелік національних актів відфільтрується миттєво";
+    dom.kpiLabel1.textContent = "Актів у реєстрі";
+    dom.kpiLabel3.textContent = "Доменів";
+    dom.f1Label.textContent = "Домен";
+    dom.f2Label.textContent = "Вид акта";
+    dom.f3Label.textContent = "Видавник";
+    dom.f3Wrap.classList.remove("hidden");
+    dom.f4Wrap.classList.add("hidden");
+    dom.filter1.innerHTML = `<option value="">Усі домени</option>` + (DATA.domains || []).map(d => `<option value="${d.number}">${d.number}. ${esc(d.name)}</option>`).join("");
+    const types = [...new Set(DATA.national_acts.map(x => x.act_type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "uk"));
+    dom.filter2.innerHTML = `<option value="">Усі види</option>` + types.map(t => `<option>${esc(t)}</option>`).join("");
+    const auths = [...new Set(DATA.national_acts.map(x => x.issuing_authority).filter(Boolean))].sort((a, b) => a.localeCompare(b, "uk"));
+    dom.filter3.innerHTML = `<option value="">Усі органи</option>` + auths.map(a => `<option>${esc(a)}</option>`).join("");
+    dom.tableHead.innerHTML = `<th class="py-3 px-4 w-20">Домен</th><th class="py-3 px-4">Назва акта / документа</th><th class="py-3 px-4 w-44">Вид / Орган</th><th class="py-3 px-4 w-40 text-right">Дії</th>`;
+  } else {
+    dom.secHeading.textContent = "Категорії рекомендацій";
+    dom.secSub.textContent = "Оберіть дію — розроблення, оновлення чи скасування";
+    dom.kpiLabel1.textContent = "Рекомендацій усього";
+    dom.kpiLabel3.textContent = "Пріоритет 1";
+    dom.f1Label.textContent = "Дія";
+    dom.f2Label.textContent = "Пріоритет";
+    dom.f3Wrap.classList.add("hidden");
+    dom.f4Wrap.classList.add("hidden");
+    dom.filter1.innerHTML = `<option value="">Усі типи</option><option value="develop">Розробити вперше</option><option value="update">Оновити</option><option value="repeal">Скасувати</option>`;
+    const prios = [...new Set(DATA.recommendations.map(x => x.priority).filter(Boolean))].sort();
+    dom.filter2.innerHTML = `<option value="">Усі пріоритети</option>` + prios.map(p => `<option>${esc(p)}</option>`).join("");
+    dom.tableHead.innerHTML = `<th class="py-3 px-4 w-36">Тип / Пріоритет</th><th class="py-3 px-4">Акт та обґрунтування</th><th class="py-3 px-4 w-44">Пов’язаний інструмент</th><th class="py-3 px-4 w-36 text-right">Дії</th>`;
+  }
+
+  dom.filter1.value = keep.f1 || "";
+  dom.filter2.value = keep.f2 || "";
+  dom.filter3.value = keep.f3 || "";
+  dom.filter4.value = keep.f4 || "";
+}
+
+// ---------- Картки категорій ----------
+function renderCategoryCards() {
+  const active = dom.filter1.value;
+  if (activeTab === "instruments") {
+    dom.secCards.innerHTML = DATA.organizations.map(o => {
+      const list = DATA.instruments.filter(i => i.organization_code === o.code);
+      const impl = list.filter(i => i.implementation_status === "implemented").length;
+      const part = list.filter(i => i.implementation_status === "partial").length;
+      const notI = list.filter(i => i.implementation_status === "not_implemented").length;
+      return `<button data-cat="${esc(o.code)}" class="sec-card lift card text-left p-3 ${active === o.code ? "on" : ""}">
+        <div class="flex items-center justify-between"><span class="text-2xl">${ORG_ICONS[o.code] || "📄"}</span><span class="text-xs font-extrabold text-[#0f3d6e] tabular-nums">${list.length}</span></div>
+        <div class="mt-2 text-xs font-bold text-[#0c2340] leading-snug">${esc(o.code)} · ${esc(o.name_uk)}</div>
+        ${bilingual ? `<div class="mt-1 text-[0.625rem] text-slate-500 leading-snug line-clamp-1">${esc(o.name_en)}</div>` : ""}
+        <div class="mt-2 flex gap-1 text-[0.625rem] font-bold tabular-nums">
+          <span class="px-1.5 rounded st-implemented" title="Імплементовано">${impl}</span>
+          <span class="px-1.5 rounded st-partial" title="Частково">${part}</span>
+          <span class="px-1.5 rounded st-not_implemented" title="Не імплементовано">${notI}</span>
+        </div></button>`;
+    }).join("");
+  } else if (activeTab === "national") {
+    const counts = new Map();
+    DATA.national_acts.forEach(a => counts.set(Number(a.domain_number), (counts.get(Number(a.domain_number)) || 0) + 1));
+    dom.secCards.innerHTML = (DATA.domains || []).map(d => `
+      <button data-cat="${d.number}" class="sec-card lift card text-left p-3 ${active === String(d.number) ? "on" : ""}">
+        <div class="flex items-center justify-between"><span class="text-2xl">${DOM_ICONS[d.number] || "📄"}</span><span class="text-xs font-extrabold text-[#0f3d6e] tabular-nums">${counts.get(d.number) || 0}</span></div>
+        <div class="mt-2 text-xs font-bold text-[#0c2340] leading-snug">${d.number}. ${esc(d.name)}</div>
+      </button>`).join("");
+  } else {
+    dom.secCards.innerHTML = ["develop", "update", "repeal"].map(k => {
+      const [ic, uk, en] = REC_META[k];
+      const cnt = DATA.recommendations.filter(r => r.recommendation_type === k).length;
+      return `<button data-cat="${k}" class="sec-card lift card text-left p-3 ${active === k ? "on" : ""}">
+        <div class="flex items-center justify-between"><span class="text-2xl">${ic}</span><span class="text-xs font-extrabold text-[#0f3d6e] tabular-nums">${cnt}</span></div>
+        <div class="mt-2 text-xs font-bold text-[#0c2340]">${uk}</div>
+        ${bilingual ? `<div class="mt-1 text-[0.625rem] text-slate-500">${en}</div>` : ""}
+      </button>`;
+    }).join("");
+  }
+}
+
+// ---------- Аналітика (Recharts + SVG fallback) ----------
+const RC = () => window.Recharts && window.React && window.ReactDOM, roots = {};
+const h = (...a) => React.createElement(...a);
+const rcMount = (id, el) => (roots[id] ||= ReactDOM.createRoot(dom[id])).render(el);
+const tipBox = kids => h("div", { style: { background: "var(--card)", color: "var(--text)", border: "1px solid var(--bd)", borderRadius: 8, padding: "6px 10px", fontSize: 12, boxShadow: "0 6px 16px rgba(0,0,0,.12)" } }, kids);
+const PIE = ["var(--chart-3)", "var(--chart-2)", "var(--chart-6)", "var(--chart-7)", "var(--chart-1)", "var(--chart-5)", "var(--chart-4)"];
+
+function renderCharts(items) {
+  // Chart 1 data
+  let barData = [];
+  if (activeTab === "instruments") {
+    dom.chart1Title.textContent = "Інструменти за організаціями";
+    dom.chart2Title.textContent = "Стан імплементації";
+    barData = DATA.organizations.map(o => ({ y: o.code, c: items.filter(i => i.organization_code === o.code).length })).filter(d => d.c > 0);
+  } else if (activeTab === "national") {
+    dom.chart1Title.textContent = "НПА за доменами";
+    dom.chart2Title.textContent = "Структура за видами актів";
+    barData = (DATA.domains || []).map(d => ({ y: `Д${d.number}`, c: items.filter(a => Number(a.domain_number) === d.number).length })).filter(d => d.c > 0);
+  } else {
+    dom.chart1Title.textContent = "Рекомендації за типом";
+    dom.chart2Title.textContent = "За пріоритетом";
+    barData = ["develop", "update", "repeal"].map(k => ({ y: REC_META[k][1].split(" ")[0], c: items.filter(r => r.recommendation_type === k).length })).filter(d => d.c > 0);
+  }
+
+  // Render Chart 1
+  if (!barData.length) {
+    dom.areaWrap.classList.remove("hidden"); dom.rcArea.classList.add("hidden");
+    dom.areaSvg.innerHTML = `<text x="260" y="95" text-anchor="middle" fill="#94a3b8" font-size="12">Немає даних у вибірці</text>`;
+    dom.chartFoot.textContent = "";
+  } else if (RC()) {
+    try {
+      dom.areaWrap.classList.add("hidden"); dom.rcArea.classList.remove("hidden");
+      const R = Recharts;
+      rcMount("rcArea", h(R.ResponsiveContainer, { width: "100%", height: 190 }, h(R.BarChart, { data: barData, margin: { top: 8, right: 12, left: -18, bottom: 0 } },
+        h(R.CartesianGrid, { vertical: false, strokeDasharray: "3 3", stroke: "var(--grid)" }),
+        h(R.XAxis, { dataKey: "y", tickLine: false, axisLine: false, tickMargin: 6, fontSize: 11 }),
+        h(R.YAxis, { tickLine: false, axisLine: false, allowDecimals: false, fontSize: 11, width: 40 }),
+        h(R.Tooltip, { cursor: { fill: "rgba(15,61,110,.08)" }, content: ({ active, payload, label }) => active && payload?.length ? tipBox([h("b", { key: 1 }, label), ` · ${payload[0].value}`]) : null }),
+        h(R.Bar, { dataKey: "c", fill: "var(--chart-1)", radius: [6, 6, 0, 0] }))));
+      const top = barData.reduce((a, b) => b.c > a.c ? b : a);
+      dom.chartFoot.textContent = `Найбільше: ${top.y} — ${top.c}.`;
+    } catch { renderSvgBar(barData); }
+  } else {
+    renderSvgBar(barData);
+  }
+
+  // Chart 2 data (Pie)
+  const m = new Map();
+  if (activeTab === "instruments") {
+    items.forEach(i => { const k = ST_UA[i.implementation_status || "unknown"] || "Не визначено"; m.set(k, (m.get(k) || 0) + 1); });
+  } else if (activeTab === "national") {
+    items.forEach(a => { const k = a.act_type || "інше"; m.set(k, (m.get(k) || 0) + 1); });
+  } else {
+    items.forEach(r => { const k = r.priority ? `Пріоритет ${r.priority}` : "Не вказано"; m.set(k, (m.get(k) || 0) + 1); });
+  }
+  const pieData = [...m].map(([name, v]) => ({ name, v })).sort((a, b) => b.v - a.v);
+  if (RC() && pieData.length) {
+    dom.pieCard.classList.remove("hidden");
+    const R = Recharts;
+    rcMount("rcPie", h(R.ResponsiveContainer, { width: "100%", height: 170 }, h(R.PieChart, null,
+      h(R.Tooltip, { content: ({ active, payload }) => active && payload?.length ? tipBox([h("b", { key: 1 }, payload[0].name), ` · ${payload[0].value}`]) : null }),
+      h(R.Pie, { data: pieData, dataKey: "v", nameKey: "name", innerRadius: 50, outerRadius: 78, paddingAngle: 2, stroke: "none" }, pieData.map((d, i) => h(R.Cell, { key: i, fill: PIE[i % PIE.length] }))))));
+    dom.pieLegend.innerHTML = pieData.map((d, i) => `<span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${PIE[i % PIE.length]}"></i>${esc(d.name)} <b>${d.v}</b></span>`).join("");
+  } else {
+    dom.pieLegend.innerHTML = pieData.map(d => `<span>${esc(d.name)}: <b>${d.v}</b></span>`).join("");
+  }
+}
+
+function renderSvgBar(barData) {
+  dom.areaWrap.classList.remove("hidden"); dom.rcArea.classList.add("hidden");
+  const W = 520, H = 190, px = 28, py = 18, base = H - 22, max = Math.max(...barData.map(d => d.c), 1);
+  const bw = (W - px * 2) / barData.length;
+  dom.areaSvg.innerHTML = barData.map((d, i) => {
+    const hVal = (d.c / max) * (base - py), x = px + i * bw + bw * 0.15, w = Math.max(8, bw * 0.7), y = base - hVal;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hVal.toFixed(1)}" rx="4" fill="var(--chart-1)"><title>${esc(d.y)}: ${d.c}</title></rect>
+      <text x="${(x + w / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(d.y)}</text>`;
   }).join("");
+}
 
-  document.querySelectorAll(".org-card").forEach(btn => {
-    btn.addEventListener("click", () => {
-      $("instrOrg").value = btn.dataset.org;
-      switchTab("instruments");
-      renderInstruments();
-    });
-  });
+// ---------- Рендер рядків і карток ----------
+function rowHtml(x, q, admin) {
+  const isP = pinned.has(String(x.id));
+  const actsHtml = (showCopy = true) => `
+    <div><button data-det="${esc(x.id)}" class="btn-det text-xs font-bold text-[#0f3d6e] hover:underline">Деталі ↗</button></div>
+    <div class="flex justify-end gap-3">${showCopy ? `<button data-copy="${esc(x.id)}" class="btn-copy text-xs text-slate-500 hover:text-slate-900">⧉ Копіювати</button>` : ""}<button data-pin="${esc(x.id)}" class="btn-pin text-xs ${isP ? "text-emerald-800 font-bold" : "text-slate-500 hover:text-slate-900"}">${isP ? "★" : "☆"}</button></div>
+    ${admin ? `<div class="flex justify-end gap-3 mt-1"><button data-edit="${esc(x.id)}" class="btn-edit text-xs font-semibold text-amber-800 hover:underline">Змінити</button><button data-del="${esc(x.id)}" class="btn-del text-xs font-semibold text-rose-700 hover:underline">Видалити</button></div>` : ""}`;
 
-  if (window.anime) {
-    anime({ targets: ".panel-h", translateY: [8, 0], opacity: [0.6, 1], delay: anime.stagger(40), duration: 400, easing: "easeOutCubic" });
+  if (activeTab === "instruments") {
+    const code = itemCode(x), st = x.implementation_status || "unknown";
+    const mainTitle = x.title_uk || x.title_original || "—";
+    const orig = bilingual && x.title_uk && x.title_original ? `<div class="text-xs text-slate-500 mt-1">${hl(x.title_original, q)}</div>` : "";
+    const meta = `<div class="text-[0.6875rem] text-slate-500 mt-1 flex flex-wrap gap-2">${x.instrument_type ? `<span>${esc(INST_TYPE_UA[x.instrument_type] || x.instrument_type)}</span>` : ""}${x.effective_date ? `<span>📅 ${esc(x.effective_date)}</span>` : ""}${x.mandatory_status === "mandatory" ? `<span class="font-bold text-amber-800">• Обов’язковий</span>` : x.mandatory_status === "alternative" ? `<span class="text-sky-700">• Альтернативний</span>` : ""}</div>`;
+    return `<tr class="row hover:bg-sky-50/50 align-top">
+      <td class="py-3 px-4 whitespace-nowrap"><div class="font-bold text-[#0c2340]">${esc(x.organization_code)}</div><div class="text-xs text-slate-500 tabular-nums">${hl(code, q)}</div></td>
+      <td class="py-3 px-4"><div class="font-medium leading-snug">${hl(mainTitle, q)}</div>${orig}${meta}</td>
+      <td class="py-3 px-4 text-xs"><span class="inline-block px-2 py-0.5 rounded font-semibold st-${st}">${ST_UA[st] || st}</span>
+        ${x.translation_status ? `<div class="text-slate-500 mt-1">${TR_UA[x.translation_status] || x.translation_status}</div>` : ""}
+        ${x.ukraine_participation ? `<div class="text-slate-500">${PART_UA[x.ukraine_participation] || esc(x.ukraine_participation)}</div>` : ""}</td>
+      <td class="py-3 px-4 text-right whitespace-nowrap space-y-1">${actsHtml()}</td></tr>`;
   }
-}
-
-function renderInstruments() {
-  const q = $("instrSearch").value.trim().toLowerCase();
-  const org = $("instrOrg").value;
-  const st = $("instrStatus").value;
-  const mand = $("instrMand").value;
-
-  let list = DATA.instruments.filter(i => {
-    if (org && i.organization_code !== org) return false;
-    if (mand && i.mandatory_status !== mand) return false;
-    if (st) {
-      const s = i.implementation_status || "unknown";
-      if (st === "unknown" && i.implementation_status) return false;
-      if (st !== "unknown" && s !== st) return false;
-    }
-    if (q) {
-      const hay = [i.title_original, i.title_uk, i.organization_code, i.item_number, i.status_raw, i.notes].filter(Boolean).join(" ").toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  $("instrCount").textContent = `${list.length} з ${DATA.instruments.length}`;
-
-  $("instrBody").innerHTML = list.slice(0, 500).map(i => {
-    const title = bilingual && i.title_uk
-      ? `<div class="font-medium leading-snug">${hl(i.title_uk, q)}</div><div class="text-xs text-slate-500 mt-0.5">${hl(i.title_original, q)}</div>`
-      : `<div class="font-medium leading-snug">${hl(i.title_original || i.title_uk, q)}</div>`;
-    const st = i.implementation_status || "unknown";
-    return `<tr class="hover:bg-sky-50/50 align-top">
-      <td class="py-2.5 px-3 font-bold text-[#0c2340] text-xs">${esc(i.organization_code)}</td>
-      <td class="py-2.5 px-3">${title}
-        ${i.mandatory_status === "mandatory" ? '<span class="inline-block mt-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 rounded">Обов’язковий</span>' : ""}
-        ${i.notes ? `<div class="text-[11px] text-slate-400 mt-1">${esc(i.notes)}</div>` : ""}
-      </td>
-      <td class="py-2.5 px-3"><span class="${statusClass(st)}">${STATUS_UA[st] || st}</span>
-        ${i.translation_status === "present" ? '<div class="text-[10px] text-slate-400 mt-1">Переклад є</div>' : ""}
-      </td>
-      <td class="py-2.5 px-3 text-xs text-slate-600">${PART_UA[i.ukraine_participation] || esc(i.ukraine_participation) || "—"}</td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="4" class="py-10 text-center text-slate-500">Нічого не знайдено</td></tr>`;
-
-  if (list.length > 500) {
-    $("instrBody").innerHTML += `<tr><td colspan="4" class="py-3 text-center text-xs text-slate-500">Показано перші 500. Уточніть пошук.</td></tr>`;
+  if (activeTab === "national") {
+    return `<tr class="row hover:bg-sky-50/50 align-top">
+      <td class="py-3 px-4 font-bold text-[#0c2340] tabular-nums whitespace-nowrap">${DOM_ICONS[x.domain_number] || "📄"} ${esc(x.domain_number)}</td>
+      <td class="py-3 px-4"><div class="font-medium leading-snug">${hl(x.title, q)}</div>
+        <div class="text-[0.6875rem] text-slate-500 mt-1">${esc(domainName(x.domain_number))}${x.act_number ? ` · № ${hl(x.act_number, q)}` : ""}${x.act_date ? ` · ${esc(x.act_date)}` : ""}</div></td>
+      <td class="py-3 px-4 text-xs"><div class="font-semibold">${esc(x.act_type || "—")}</div><div class="text-slate-500 mt-0.5">${esc(x.issuing_authority || "")}</div></td>
+      <td class="py-3 px-4 text-right whitespace-nowrap space-y-1">${actsHtml()}</td></tr>`;
   }
+  const [ic, rk] = REC_META[x.recommendation_type] || ["📝", x.recommendation_type || "Інше"];
+  return `<tr class="row hover:bg-sky-50/50 align-top">
+    <td class="py-3 px-4 text-xs whitespace-nowrap"><span class="inline-block px-2 py-0.5 rounded font-bold bg-sky-50 border border-sky-200 text-[#0f3d6e]">${ic} ${esc(rk)}</span>${x.priority ? `<div class="text-slate-500 mt-1 font-semibold">Пріоритет: ${esc(x.priority)}</div>` : ""}</td>
+    <td class="py-3 px-4"><div class="font-semibold leading-snug">${hl(x.act_title, q)}</div>${x.rationale ? `<div class="text-xs text-slate-600 mt-1">${hl(x.rationale, q)}</div>` : ""}</td>
+    <td class="py-3 px-4 text-xs text-slate-600">${x.related_instrument ? hl(x.related_instrument, q) : "—"}</td>
+    <td class="py-3 px-4 text-right whitespace-nowrap space-y-1">${actsHtml()}</td></tr>`;
 }
 
-function renderNational() {
-  const q = $("natSearch").value.trim().toLowerCase();
-  const dom = $("natDomain").value;
-  let list = DATA.national_acts.filter(a => {
-    if (dom && String(a.domain_number) !== String(dom)) return false;
-    if (q) {
-      const hay = [a.title, a.issuing_authority, a.act_type, a.domain_name].filter(Boolean).join(" ").toLowerCase();
-      if (!hay.includes(q)) return false;
+function cardHtml(x, q, admin) {
+  const isP = pinned.has(String(x.id));
+  let badge = "", title = "", sub = "", meta = "";
+  if (activeTab === "instruments") {
+    const st = x.implementation_status || "unknown";
+    badge = `${esc(x.organization_code)}${itemCode(x) ? " · " + esc(itemCode(x)) : ""}`;
+    meta = `<span class="px-2 py-0.5 rounded text-[0.6875rem] font-semibold st-${st}">${ST_UA[st] || st}</span>`;
+    title = hl(x.title_uk || x.title_original || "—", q);
+    sub = bilingual && x.title_uk && x.title_original ? `<p class="text-xs text-slate-500 mt-1">${hl(x.title_original, q)}</p>` : "";
+  } else if (activeTab === "national") {
+    badge = `Домен ${esc(x.domain_number)}`;
+    meta = `<span class="text-xs text-slate-500">${esc(x.act_type || "")}</span>`;
+    title = hl(x.title, q);
+    sub = x.issuing_authority ? `<p class="text-xs text-slate-500 mt-1">${esc(x.issuing_authority)}</p>` : "";
+  } else {
+    const [, rk] = REC_META[x.recommendation_type] || ["", x.recommendation_type];
+    badge = esc(rk);
+    meta = x.priority ? `<span class="text-xs text-slate-500 font-semibold">Пріоритет ${esc(x.priority)}</span>` : "";
+    title = hl(x.act_title, q);
+    sub = x.rationale ? `<p class="text-xs text-slate-500 mt-1 line-clamp-3">${hl(x.rationale, q)}</p>` : "";
+  }
+  return `<article class="row card lift p-4 flex flex-col justify-between gap-3"><div>
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="px-2.5 py-0.5 rounded bg-[#0c2340] text-white text-xs font-bold">${badge}</span>${meta}</div>
+    <h3 class="text-sm font-semibold leading-snug">${title}</h3>${sub}</div>
+    <div class="pt-2 border-t flex justify-between text-xs"><span class="flex gap-3"><button data-pin="${esc(x.id)}" class="btn-pin ${isP ? "text-emerald-800 font-bold" : "text-slate-500"}">${isP ? "★ Закріплено" : "☆ Закріпити"}</button><button data-copy="${esc(x.id)}" class="btn-copy text-slate-500">⧉</button></span>
+    <span class="flex gap-3"><button data-det="${esc(x.id)}" class="btn-det font-bold text-[#0f3d6e]">Деталі →</button>${admin ? `<button data-edit="${esc(x.id)}" class="btn-edit text-amber-800 font-semibold">Змінити</button>` : ""}</span></div></article>`;
+}
+
+function render(resetPage = true) {
+  if (!DATA) return;
+  if (resetPage) shown = PAGE;
+  filtered = getFiltered();
+  const list = currentCollection(), q = dom.searchBox.value.trim(), admin = Boolean(session);
+
+  dom.cntInstr.textContent = DATA.instruments.length;
+  dom.cntNat.textContent = DATA.national_acts.length;
+  dom.cntRec.textContent = DATA.recommendations.length;
+
+  count(dom.kpiTotalActs, list.length);
+  count(dom.kpiFilteredActs, filtered.length);
+  dom.kpiImpl.textContent = activeTab === "instruments"
+    ? DATA.instruments.filter(i => i.implementation_status === "implemented").length
+    : activeTab === "national" ? (DATA.domains || []).length
+    : DATA.recommendations.filter(r => String(r.priority) === "1").length;
+  dom.kpiPinned.textContent = pinned.size;
+  dom.resultInfo.textContent = `Знайдено: ${filtered.length}`;
+
+  renderChips();
+  renderCategoryCards();
+  renderCharts(filtered);
+
+  const slice = filtered.slice(0, shown);
+  const empty = `Записів за обраними параметрами не знайдено. Спробуйте скинути фільтри.`;
+  dom.actsTbody.innerHTML = slice.length ? slice.map(x => rowHtml(x, q, admin)).join("") : `<tr><td colspan="4" class="py-10 text-center text-slate-500">${empty}</td></tr>`;
+  dom.cardsContainer.innerHTML = slice.length ? slice.map(x => cardHtml(x, q, admin)).join("") : `<div class="col-span-full card p-8 text-center text-slate-500">${empty}</div>`;
+  dom.moreBtn.classList.toggle("hidden", filtered.length <= shown);
+  dom.moreBtn.textContent = `Показати ще (${Math.min(PAGE, filtered.length - shown)} з ${filtered.length - shown})`;
+}
+
+// ---------- Завантаження та локальний оверлей редактора ----------
+const overlayKey = "dir_local_overlay_v1";
+function applyOverlay(base) {
+  const d = structuredClone(base);
+  try {
+    const ov = JSON.parse(localStorage.getItem(overlayKey) || "null");
+    if (ov) {
+      if (ov.instruments) d.instruments = ov.instruments;
+      if (ov.national_acts) d.national_acts = ov.national_acts;
+      if (ov.recommendations) d.recommendations = ov.recommendations;
+      return { data: d, dirty: true };
     }
-    return true;
-  });
-  $("natCount").textContent = `${list.length} з ${DATA.national_acts.length}`;
-  $("natBody").innerHTML = list.slice(0, 400).map(a => `
-    <tr class="hover:bg-sky-50/50 align-top">
-      <td class="py-2.5 px-3 font-bold text-[#0c2340] tabular-nums">${esc(a.domain_number)}</td>
-      <td class="py-2.5 px-3">
-        <div class="font-medium leading-snug">${hl(a.title, q)}</div>
-        ${a.act_type ? `<div class="text-[11px] text-slate-400 mt-0.5">${esc(a.act_type)}</div>` : ""}
-      </td>
-      <td class="py-2.5 px-3 text-xs text-slate-600">${esc(a.issuing_authority) || "—"}</td>
-    </tr>`).join("") || `<tr><td colspan="3" class="py-10 text-center text-slate-500">Нічого не знайдено</td></tr>`;
+  } catch {}
+  return { data: d, dirty: false };
 }
-
-function renderRecommendations() {
-  let list = DATA.recommendations || [];
-  if (recType) list = list.filter(r => r.recommendation_type === recType);
-  $("recCount").textContent = `${list.length} рекомендацій`;
-  $("recList").innerHTML = list.map(r => `
-    <article class="panel p-4">
-      <div class="flex flex-wrap items-center gap-2 mb-2">
-        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${
-          r.recommendation_type === "develop" ? "bg-sky-100 text-sky-900" :
-          r.recommendation_type === "update" ? "bg-amber-100 text-amber-900" : "bg-rose-100 text-rose-900"
-        }">${REC_UA[r.recommendation_type] || r.recommendation_type}</span>
-        ${r.priority ? `<span class="text-[11px] font-semibold text-slate-500">Пріоритет: ${esc(r.priority)}</span>` : ""}
-      </div>
-      <h3 class="text-sm font-semibold text-slate-900 leading-snug">${esc(r.act_title)}</h3>
-      ${r.rationale ? `<p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(r.rationale)}</p>` : ""}
-      ${r.related_instrument ? `<p class="text-[11px] text-slate-400 mt-2"><span class="font-semibold">Пов’язаний інструмент:</span> ${esc(r.related_instrument)}</p>` : ""}
-    </article>`).join("") || `<div class="panel p-8 text-center text-slate-500">Немає записів</div>`;
+function saveOverlay() {
+  localStorage.setItem(overlayKey, JSON.stringify({
+    instruments: DATA.instruments,
+    national_acts: DATA.national_acts,
+    recommendations: DATA.recommendations
+  }));
+  syncAuth();
 }
+function hasEdits() { return Boolean(localStorage.getItem(overlayKey)); }
 
-function fillFilters() {
-  $("instrOrg").innerHTML = `<option value="">Усі</option>` +
-    DATA.organizations.map(o => `<option value="${esc(o.code)}">${esc(o.code)} — ${esc(o.name_uk)}</option>`).join("");
-  $("natDomain").innerHTML = `<option value="">Усі домени</option>` +
-    (DATA.domains || []).map(d => `<option value="${d.number}">${d.number}. ${esc(d.name)}</option>`).join("");
-}
-
-function bind() {
-  let t;
-  const deb = (fn) => { clearTimeout(t); t = setTimeout(fn, 160); };
-  $("instrSearch").addEventListener("input", () => deb(renderInstruments));
-  $("instrOrg").addEventListener("change", renderInstruments);
-  $("instrStatus").addEventListener("change", renderInstruments);
-  $("instrMand").addEventListener("change", renderInstruments);
-  $("instrClear").addEventListener("click", () => {
-    $("instrSearch").value = ""; $("instrOrg").value = ""; $("instrStatus").value = ""; $("instrMand").value = "";
-    renderInstruments();
-  });
-  $("natSearch").addEventListener("input", () => deb(renderNational));
-  $("natDomain").addEventListener("change", renderNational);
-  $("natClear").addEventListener("click", () => { $("natSearch").value = ""; $("natDomain").value = ""; renderNational(); });
-
-  document.querySelectorAll(".rec-chip").forEach(c => {
-    c.addEventListener("click", () => {
-      recType = c.dataset.rtype || "";
-      document.querySelectorAll(".rec-chip").forEach(x => x.classList.toggle("active", x === c));
-      renderRecommendations();
-    });
-  });
-
-  $("langBtn").addEventListener("click", () => {
-    bilingual = !bilingual;
-    $("langBtn").textContent = bilingual ? "UA + EN" : "Лише оригінал";
-    renderInstruments();
-  });
-
-  $("exportBtn").addEventListener("click", () => {
-    const rows = DATA.instruments;
-    const header = ["organization_code","implementation_status","mandatory_status","title_original","title_uk","ukraine_participation","source_page"];
-    const lines = [header.join(",")];
-    for (const r of rows) {
-      lines.push(header.map(k => `"${String(r[k]??"").replace(/"/g,'""')}"`).join(","));
-    }
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `directory_instruments_${DATA.version}.csv`;
-    a.click();
-  });
-}
-
-async function boot() {
+async function load() {
+  setError(""); dom.syncStatus.textContent = "оновлення…";
+  dom.actsTbody.innerHTML = Array(6).fill(`<tr><td colspan="4" class="p-3"><div class="sk h-10"></div></td></tr>`).join("");
   try {
     const res = await fetch(DATA_URL);
     if (!res.ok) throw new Error("HTTP " + res.status);
-    DATA = await res.json();
-    $("loadStatus").textContent = `${DATA.instruments.length} інструментів · онлайн`;
-    fillFilters();
-    bind();
-    renderOverview();
-    renderInstruments();
-    renderNational();
-    renderRecommendations();
-  } catch (e) {
-    $("loadStatus").textContent = "помилка даних";
-    $("loadStatus").classList.add("text-rose-300");
-    console.error(e);
-    document.querySelector("main").insertAdjacentHTML("afterbegin",
-      `<div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-        Не вдалося завантажити <code>directory.json</code>. Розмістіть файл поруч із DIRECTORY.html
-        (або змініть DATA_URL). Помилка: ${esc(e.message)}
-      </div>`);
+    BASE_DATA = await res.json();
+    try { localStorage.setItem("dir_cache_v1", JSON.stringify(BASE_DATA)); } catch {}
+  } catch (err) {
+    const cached = localStorage.getItem("dir_cache_v1");
+    if (cached) {
+      BASE_DATA = JSON.parse(cached);
+      setError("Мережа недоступна — завантажено офлайн-копію.");
+    } else {
+      dom.syncStatus.textContent = "помилка даних";
+      setError("Не вдалося завантажити directory.json: " + err.message);
+      return;
+    }
+  }
+  const applied = applyOverlay(BASE_DATA);
+  DATA = applied.data;
+  setupTabControls();
+  render();
+  dom.syncStatus.textContent = `${applied.dirty ? "чернетка редактора · " : ""}${DATA.instruments.length + DATA.national_acts.length + DATA.recommendations.length} записів`;
+  reveal(".sec-card"); reveal(".row");
+}
+
+// ---------- Деталі запису та перехресні зв'язки ----------
+function openDetails(id) {
+  const x = currentCollection().find(i => String(i.id) === String(id));
+  if (!x) return;
+  let badge = "", title = "", rows = [];
+  if (activeTab === "instruments") {
+    badge = `${x.organization_code} · ${itemCode(x) || "без номера"}`;
+    title = x.title_uk || x.title_original;
+    if (x.title_original && x.title_uk) rows.push(["Оригінальна назва", x.title_original]);
+    if (x.instrument_type) rows.push(["Вид інструменту", INST_TYPE_UA[x.instrument_type] || x.instrument_type]);
+    if (x.effective_date || x.adoption_date) rows.push(["Дата", x.effective_date || x.adoption_date]);
+    if (x.status_raw) rows.push(["Офіційний статус (текст)", x.status_raw]);
+    rows.push(["Імплементація", ST_UA[x.implementation_status || "unknown"] || "—"]);
+    if (x.translation_status) rows.push(["Переклад", TR_UA[x.translation_status] || x.translation_status]);
+    if (x.ukraine_participation) rows.push(["Участь України", PART_UA[x.ukraine_participation] || x.ukraine_participation]);
+    if (x.mandatory_status) rows.push(["Обов’язковість", MAND_UA[x.mandatory_status] || x.mandatory_status]);
+    if (x.related_national_acts_raw) rows.push(["Дотичні національні НПА (довідник)", x.related_national_acts_raw]);
+    if (x.notes) rows.push(["Примітки", x.notes]);
+    const code = x.item_number || x.section_code;
+    const links = (DATA.instrument_links || []).filter(l => l.item_number && (l.item_number === code));
+    const natIds = [...new Set(links.map(l => l.national_act_id))];
+    if (natIds.length) {
+      const nats = natIds.map(nid => DATA.national_acts.find(n => n.id === nid)).filter(Boolean);
+      if (nats.length) rows.push(["Пов’язані НПА у реєстрі", nats.map(n => `• [Домен ${n.domain_number}] ${n.title}`).join("\n")]);
+    }
+  } else if (activeTab === "national") {
+    badge = `Домен ${x.domain_number} · ${domainName(x.domain_number)}`;
+    title = x.title;
+    if (x.act_type) rows.push(["Вид акта", x.act_type]);
+    if (x.act_number) rows.push(["Номер", x.act_number]);
+    if (x.act_date) rows.push(["Дата", x.act_date]);
+    if (x.issuing_authority) rows.push(["Орган, що видав", x.issuing_authority]);
+    if (x.priority) rows.push(["Пріоритет", x.priority]);
+    if (x.notes) rows.push(["Примітки", x.notes]);
+    const links = (DATA.instrument_links || []).filter(l => l.national_act_id === x.id && l.item_number);
+    if (links.length) {
+      rows.push(["Пов’язані міжнародні інструменти", links.map(l => `• [${l.item_number}] ${l.instrument_title}`).join("\n")]);
+    }
+  } else {
+    badge = `${REC_META[x.recommendation_type]?.[1] || x.recommendation_type}${x.priority ? " · Пріоритет " + x.priority : ""}`;
+    title = x.act_title;
+    if (x.rationale) rows.push(["Обґрунтування", x.rationale]);
+    if (x.related_instrument) rows.push(["Пов’язаний міжнародний інструмент", x.related_instrument]);
+    if (x.deadline) rows.push(["Термін", x.deadline]);
+    if (x.notes) rows.push(["Примітки", x.notes]);
+  }
+  if (x.source_page) rows.push(["Сторінка у першоджерелі", `стор. ${x.source_page} (версія ${x.source_version || DATA.version})`]);
+  dom.detBadge.textContent = badge;
+  dom.detTitle.textContent = title;
+  dom.detBody.innerHTML = rows.map(([k, v]) => `<div class="border-b border-slate-100 pb-2"><div class="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500">${esc(k)}</div><div class="mt-0.5 whitespace-pre-line text-slate-800">${esc(v)}</div></div>`).join("");
+  toggle(dom.detailModal, true);
+}
+dom.detClose.onclick = () => toggle(dom.detailModal, false);
+
+// ---------- Події ----------
+let tm; const onFilter = () => { clearTimeout(tm); tm = setTimeout(() => { syncUrl(); render(); }, 150); };
+[dom.searchBox, dom.filter1, dom.filter2, dom.filter3, dom.filter4, dom.sortSelect, dom.onlyPinnedCheckbox].forEach(c => { c.addEventListener("input", onFilter); c.addEventListener("change", onFilter); });
+dom.clearFiltersBtn.onclick = () => { dom.searchBox.value = dom.filter1.value = dom.filter2.value = dom.filter3.value = dom.filter4.value = ""; dom.onlyPinnedCheckbox.checked = false; dom.sortSelect.value = "code"; syncUrl(); render(); };
+
+dom.tabsSection.onclick = e => {
+  const b = e.target.closest("[data-tab]"); if (!b || b.dataset.tab === activeTab) return;
+  activeTab = b.dataset.tab;
+  dom.filter1.value = dom.filter2.value = dom.filter3.value = dom.filter4.value = "";
+  setupTabControls(); syncUrl(); render(); reveal(".sec-card"); reveal(".row");
+};
+dom.secCards.onclick = e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  const v = b.dataset.cat;
+  dom.filter1.value = dom.filter1.value === v ? "" : v;
+  syncUrl(); render();
+  if (dom.filter1.value) dom.search.scrollIntoView({ behavior: "smooth" });
+};
+dom.moreBtn.onclick = () => { shown += PAGE; render(false); };
+dom.viewModeBtn.onclick = () => {
+  cards = !cards;
+  dom.viewModeBtn.textContent = cards ? "Вигляд: Картки" : "Вигляд: Таблиця";
+  dom.listContainer.classList.toggle("hidden", cards);
+  dom.cardsContainer.classList.toggle("hidden", !cards);
+  dom.cardsContainer.classList.toggle("grid", cards);
+  reveal(".row");
+};
+dom.langBtn.onclick = () => { bilingual = !bilingual; renderNotes(); dom.langBtn.textContent = bilingual ? "UA + EN" : "Лише UA"; render(false); };
+
+function onAction(e) {
+  const det = e.target.closest(".btn-det"), pin = e.target.closest(".btn-pin"), cp = e.target.closest(".btn-copy"), ed = e.target.closest(".btn-edit"), del = e.target.closest(".btn-del");
+  if (det) return openDetails(det.dataset.det);
+  if (pin) {
+    const id = String(pin.dataset.pin);
+    pinned.has(id) ? pinned.delete(id) : pinned.add(id);
+    localStorage.setItem("dir_pinned_items", JSON.stringify([...pinned]));
+    toast(pinned.has(id) ? "Закріплено" : "Відкріплено");
+    render(false); return;
+  }
+  if (cp) {
+    const x = currentCollection().find(i => String(i.id) === cp.dataset.copy);
+    if (!x) return;
+    const txt = activeTab === "instruments"
+      ? `[${x.organization_code} ${itemCode(x)}] ${x.title_uk || ""} (${x.title_original || ""})`
+      : activeTab === "national" ? `[Домен ${x.domain_number}] ${x.title}` : `[${x.recommendation_type}] ${x.act_title}`;
+    navigator.clipboard?.writeText(txt).then(() => toast("Скопійовано")); return;
+  }
+  if (ed) return openEditor(currentCollection().find(i => String(i.id) === ed.dataset.edit));
+  if (del) {
+    const id = del.dataset.del;
+    if (!confirm("Видалити обраний запис із локальної чернетки?")) return;
+    if (activeTab === "instruments") DATA.instruments = DATA.instruments.filter(i => String(i.id) !== id);
+    else if (activeTab === "national") DATA.national_acts = DATA.national_acts.filter(i => String(i.id) !== id);
+    else DATA.recommendations = DATA.recommendations.filter(i => String(i.id) !== id);
+    saveOverlay(); render(false); toast("Видалено (збережіть directory.json)");
   }
 }
-boot();
+dom.actsTbody.onclick = dom.cardsContainer.onclick = onAction;
+
+// ---------- Про довідник / Примітки ----------
+function renderAbout() {
+  const [t, ps] = DOC.about[aboutLang];
+  dom.aboutTitle.textContent = t;
+  dom.aboutLang.textContent = aboutLang === "uk" ? "EN" : "UA";
+  dom.aboutBody.innerHTML = ps.map(p => `<p>${esc(p)}</p>`).join("");
+}
+dom.aboutBtn.onclick = () => { renderAbout(); toggle(dom.aboutModal, true); };
+dom.aboutLang.onclick = () => { aboutLang = aboutLang === "uk" ? "en" : "uk"; renderAbout(); };
+dom.aboutClose.onclick = () => toggle(dom.aboutModal, false);
+
+function renderNotes() {
+  const [t, ...l] = DOC.notes.uk, [, ...le] = DOC.notes.en;
+  dom.notesCard.innerHTML = `<h3 class="font-bold text-[#0c2340] text-sm mb-1">${esc(t.replace(":", ""))}</h3>` +
+    l.map((x, i) => `<p>${esc(x)}${bilingual && le[i] ? `<span class="block text-slate-500">${esc(le[i])}</span>` : ""}</p>`).join("");
+}
+renderNotes();
+
+// ---------- Модалки, Auth та Редактор ----------
+MODALS.forEach(id => dom[id].addEventListener("mousedown", e => { if (e.target === dom[id]) toggle(dom[id], false); }));
+addEventListener("keydown", e => {
+  if (e.key === "Escape") MODALS.forEach(id => toggle(dom[id], false));
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); dom.searchBox.focus(); }
+});
+
+function syncAuth() {
+  const on = Boolean(session), dirty = hasEdits();
+  dom.guestControls.classList.toggle("hidden", on);
+  toggle(dom.staffControls, on);
+  [dom.newActBtn, dom.importBtn].forEach(b => b.classList.toggle("hidden", !on));
+  dom.saveJsonBtn.classList.toggle("hidden", !(on && dirty));
+  dom.resetEditsBtn.classList.toggle("hidden", !(on && dirty));
+  dom.staffEmail.textContent = session?.user?.email || "";
+  if (DATA) render(false);
+}
+
+dom.loginOpenBtn.onclick = () => { dom.loginErrMsg.classList.add("hidden"); toggle(dom.loginModal, true); dom.authEmail.focus(); };
+dom.loginCloseBtn.onclick = dom.loginCancelBtn.onclick = () => toggle(dom.loginModal, false);
+dom.loginForm.onsubmit = async e => {
+  e.preventDefault(); dom.loginErrMsg.classList.add("hidden");
+  const { data, error } = await sb.auth.signInWithPassword({ email: dom.authEmail.value.trim(), password: dom.authPassword.value });
+  if (error) { dom.loginErrMsg.textContent = "Помилка входу: " + error.message; dom.loginErrMsg.classList.remove("hidden"); return; }
+  session = data.session; syncAuth(); toggle(dom.loginModal, false); dom.loginForm.reset(); toast("Вітаємо в режимі редактора");
+};
+dom.logoutBtn.onclick = async () => { await sb.auth.signOut(); session = null; syncAuth(); };
+
+dom.saveJsonBtn.onclick = () => {
+  save(new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" }), "directory.json");
+  toast("Файл directory.json збережено");
+};
+dom.resetEditsBtn.onclick = () => {
+  if (!confirm("Скасувати всі незбережені локальні правки та повернутися до вихідного directory.json?")) return;
+  localStorage.removeItem(overlayKey);
+  load(); syncAuth(); toast("Локальні правки скинуто");
+};
+
+function openEditor(item = null) {
+  dom.editId.value = item?.id || "";
+  dom.editorErrMsg.classList.add("hidden");
+  const inp = (id, lbl, val = "", req = false, type = "text") => `<div><label class="block text-xs font-bold text-slate-700 mb-1">${lbl}</label><input id="${id}" type="${type}" ${req ? "required" : ""} value="${esc(val)}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>`;
+  const txt = (id, lbl, val = "", req = false) => `<div><label class="block text-xs font-bold text-slate-700 mb-1">${lbl}</label><textarea id="${id}" rows="2" ${req ? "required" : ""} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">${esc(val)}</textarea></div>`;
+  const sel = (id, lbl, opts, val = "") => `<div><label class="block text-xs font-bold text-slate-700 mb-1">${lbl}</label><select id="${id}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
+
+  if (activeTab === "instruments") {
+    dom.editorTitle.textContent = item ? `Редагувати інструмент ${itemCode(item)}` : "Новий міжнародний інструмент";
+    dom.editorFields.innerHTML =
+      `<div class="grid sm:grid-cols-3 gap-3">` +
+      sel("edOrg", "Організація", DATA.organizations.map(o => [o.code, o.code]), item?.organization_code || dom.filter1.value || "IMO") +
+      inp("edSec", "Код / Пункт", item?.item_number || item?.section_code || "", true) +
+      sel("edType", "Вид", Object.entries(INST_TYPE_UA), item?.instrument_type || "convention") +
+      `</div>` +
+      txt("edUk", "Назва українською", item?.title_uk || "", false) +
+      txt("edOrig", "Оригінальна назва", item?.title_original || "", true) +
+      `<div class="grid sm:grid-cols-3 gap-3">` +
+      sel("edImpl", "Імплементація", [["", "Не визначено"], ["implemented", "Імплементовано"], ["partial", "Частково"], ["not_implemented", "Не імплементовано"]], item?.implementation_status || "") +
+      sel("edTrans", "Переклад", [["", "—"], ["present", "Переклад є"], ["missing", "Відсутній"]], item?.translation_status || "") +
+      sel("edMand", "Обов’язковість", [["", "—"], ["mandatory", "Обов’язковий"], ["alternative", "Альтернативний"]], item?.mandatory_status || "") +
+      `</div><div class="grid sm:grid-cols-2 gap-3">` +
+      inp("edDate", "Дата набуття чинності", item?.effective_date || "", false, "date") +
+      sel("edPart", "Участь України", [["", "—"], ["party", "Учасниця"], ["not_party", "Не учасниця"], ["signatory", "Підписант"]], item?.ukraine_participation || "") +
+      `</div>` +
+      txt("edNotes", "Примітки / Пов’язані НПА", item?.notes || "");
+  } else if (activeTab === "national") {
+    dom.editorTitle.textContent = item ? "Редагувати національний НПА" : "Новий національний НПА";
+    dom.editorFields.innerHTML =
+      `<div class="grid sm:grid-cols-3 gap-3">` +
+      sel("edDom", "Домен", (DATA.domains || []).map(d => [d.number, `${d.number}. ${d.name}`]), item?.domain_number || dom.filter1.value || 1) +
+      inp("edActType", "Вид акта", item?.act_type || "наказ", true) +
+      inp("edNum", "Номер акта", item?.act_number || "") +
+      `</div>` +
+      txt("edTitle", "Назва акта", item?.title || "", true) +
+      `<div class="grid sm:grid-cols-2 gap-3">` +
+      inp("edAuth", "Орган, що видав", item?.issuing_authority || "") +
+      inp("edDate", "Дата", item?.act_date || "", false, "date") +
+      `</div>` +
+      txt("edNotes", "Примітки", item?.notes || "");
+  } else {
+    dom.editorTitle.textContent = item ? "Редагувати рекомендацію" : "Нова рекомендація";
+    dom.editorFields.innerHTML =
+      `<div class="grid sm:grid-cols-2 gap-3">` +
+      sel("edRecType", "Тип дії", [["develop", "Розробити вперше"], ["update", "Оновити"], ["repeal", "Скасувати"]], item?.recommendation_type || dom.filter1.value || "develop") +
+      inp("edPrio", "Пріоритет", item?.priority || "1") +
+      `</div>` +
+      txt("edTitle", "Назва акта", item?.act_title || "", true) +
+      txt("edRat", "Обґрунтування", item?.rationale || "") +
+      txt("edRel", "Пов’язані міжнародні інструменти", item?.related_instrument || "");
+  }
+  toggle(dom.editorModal, true);
+}
+dom.newActBtn.onclick = () => openEditor(null);
+dom.editorCloseBtn.onclick = dom.editorCancelBtn.onclick = () => toggle(dom.editorModal, false);
+
+dom.editorForm.onsubmit = e => {
+  e.preventDefault();
+  const id = dom.editId.value;
+  if (activeTab === "instruments") {
+    const code = $("edSec").value.trim(), org = $("edOrg").value;
+    const obj = {
+      id: id || `inst-${org.toLowerCase()}-${Date.now()}`,
+      organization_code: org, section_code: code, item_number: code,
+      instrument_type: $("edType").value,
+      title_uk: $("edUk").value.trim() || null,
+      title_original: $("edOrig").value.trim(),
+      implementation_status: $("edImpl").value || null,
+      translation_status: $("edTrans").value || null,
+      mandatory_status: $("edMand").value || null,
+      effective_date: $("edDate").value || null,
+      ukraine_participation: $("edPart").value || null,
+      notes: $("edNotes").value.trim() || null,
+      source_version: DATA.version
+    };
+    if (id) { const idx = DATA.instruments.findIndex(x => String(x.id) === id); if (idx > -1) DATA.instruments[idx] = { ...DATA.instruments[idx], ...obj }; }
+    else DATA.instruments.unshift(obj);
+  } else if (activeTab === "national") {
+    const dNum = Number($("edDom").value);
+    const obj = {
+      id: id || `nat-${Date.now()}`,
+      domain_number: dNum, domain_name: dNum,
+      act_type: $("edActType").value.trim(),
+      act_number: $("edNum").value.trim() || null,
+      title: $("edTitle").value.trim(),
+      issuing_authority: $("edAuth").value.trim() || null,
+      act_date: $("edDate").value || null,
+      notes: $("edNotes").value.trim() || null,
+      legal_status: "active", source_version: DATA.version
+    };
+    if (id) { const idx = DATA.national_acts.findIndex(x => String(x.id) === id); if (idx > -1) DATA.national_acts[idx] = { ...DATA.national_acts[idx], ...obj }; }
+    else DATA.national_acts.unshift(obj);
+  } else {
+    const obj = {
+      id: id || `rec-${Date.now()}`,
+      recommendation_type: $("edRecType").value,
+      priority: $("edPrio").value.trim() || null,
+      act_title: $("edTitle").value.trim(),
+      rationale: $("edRat").value.trim() || null,
+      related_instrument: $("edRel").value.trim() || null,
+      source_version: DATA.version
+    };
+    if (id) { const idx = DATA.recommendations.findIndex(x => String(x.id) === id); if (idx > -1) DATA.recommendations[idx] = { ...DATA.recommendations[idx], ...obj }; }
+    else DATA.recommendations.unshift(obj);
+  }
+  saveOverlay(); toggle(dom.editorModal, false); setupTabControls(); render(); toast("Збережено (вивантажте directory.json)");
+};
+
+// ---------- Імпорт CSV ----------
+const IMP_COLS = {
+  instruments: ["organization_code", "section_code", "instrument_type", "title_uk", "title_original", "implementation_status", "translation_status", "mandatory_status", "effective_date", "notes"],
+  national: ["domain_number", "act_type", "act_number", "title", "issuing_authority", "act_date", "notes"],
+  recommendations: ["recommendation_type", "priority", "act_title", "rationale", "related_instrument"]
+};
+function parseCsv(t) {
+  const r = []; let row = [], f = "", q = false; t = t.replace(/^\uFEFF/, "");
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === "," || c === ";") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); r.push(row); row = []; f = ""; }
+    else if (c !== "\r") f += c;
+  }
+  if (f || row.length) { row.push(f); r.push(row); }
+  return r.filter(x => x.some(v => v.trim()));
+}
+let importRows = [];
+dom.importBtn.onclick = () => {
+  importRows = []; dom.impFile.value = ""; dom.impInfo.textContent = ""; dom.impRun.disabled = true;
+  dom.impDesc.textContent = `Колонки для поточної вкладки: ${IMP_COLS[activeTab].join(", ")}.`;
+  toggle(dom.importModal, true);
+};
+dom.impClose.onclick = () => toggle(dom.importModal, false);
+dom.impTpl.onclick = () => {
+  const cols = IMP_COLS[activeTab];
+  const sample = activeTab === "instruments"
+    ? 'IMO,1.99,code,"Приклад кодексу","Example Code",implemented,present,mandatory,2026-01-01,"Примітка"'
+    : activeTab === "national" ? '1,наказ,123,"Приклад наказу","Мінтранс",2026-01-01,""' : 'develop,1,"Новий порядок","Обґрунтування","SOLAS"';
+  save(new Blob(["\uFEFF" + cols.join(",") + "\r\n" + sample], { type: "text/csv;charset=utf-8" }), `template_${activeTab}.csv`);
+};
+dom.impFile.onchange = async () => {
+  const f = dom.impFile.files[0]; if (!f) return;
+  const t = parseCsv(await f.text()), hd = t[0].map(x => x.trim());
+  importRows = t.slice(1).map(r => Object.fromEntries(hd.map((k, i) => [k, (r[i] || "").trim()])));
+  dom.impInfo.textContent = `Рядків до імпорту: ${importRows.length}. Перед імпортом автоматично збережеться резервна копія directory.json.`;
+  dom.impRun.disabled = !importRows.length;
+};
+dom.impRun.onclick = () => {
+  save(new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" }), "backup_before_import.json");
+  let added = 0;
+  importRows.forEach((r, idx) => {
+    if (activeTab === "instruments" && (r.title_original || r.title_uk)) {
+      DATA.instruments.unshift({ id: `inst-imp-${Date.now()}-${idx}`, organization_code: r.organization_code || "IMO", section_code: r.section_code || "", item_number: r.section_code || null, instrument_type: r.instrument_type || "other", title_uk: r.title_uk || null, title_original: r.title_original || r.title_uk, implementation_status: r.implementation_status || null, translation_status: r.translation_status || null, mandatory_status: r.mandatory_status || null, effective_date: r.effective_date || null, notes: r.notes || null, source_version: DATA.version });
+      added++;
+    } else if (activeTab === "national" && r.title) {
+      DATA.national_acts.unshift({ id: `nat-imp-${Date.now()}-${idx}`, domain_number: Number(r.domain_number) || 1, domain_name: Number(r.domain_number) || 1, act_type: r.act_type || "інший акт", act_number: r.act_number || null, title: r.title, issuing_authority: r.issuing_authority || null, act_date: r.act_date || null, notes: r.notes || null, legal_status: "active", source_version: DATA.version });
+      added++;
+    } else if (activeTab === "recommendations" && r.act_title) {
+      DATA.recommendations.unshift({ id: `rec-imp-${Date.now()}-${idx}`, recommendation_type: r.recommendation_type || "develop", priority: r.priority || null, act_title: r.act_title, rationale: r.rationale || null, related_instrument: r.related_instrument || null, source_version: DATA.version });
+      added++;
+    }
+  });
+  saveOverlay(); toggle(dom.importModal, false); setupTabControls(); render(); toast(`Імпортовано: ${added}`);
+};
+
+// ---------- Експорт (Word .docx / CSV / JSON / Print) ----------
+const scopeRows = () => {
+  const s = document.querySelector("input[name=scope]:checked").value;
+  return s === "all" ? [...currentCollection()] : s === "pinned" ? currentCollection().filter(a => pinned.has(String(a.id))) : getFiltered();
+};
+dom.exportCsvBtn.onclick = () => {
+  const all = currentCollection();
+  const n = { all: all.length, filtered: getFiltered().length, pinned: all.filter(a => pinned.has(String(a.id))).length };
+  document.querySelectorAll("[data-n]").forEach(e => e.textContent = n[e.dataset.n]);
+  toggle(dom.exportModal, true);
+};
+dom.expClose.onclick = () => toggle(dom.exportModal, false);
+
+dom.exportModal.addEventListener("click", async e => {
+  const b = e.target.closest("[data-fmt]"); if (!b) return;
+  const rows = scopeRows(); if (!rows.length) return toast("Немає записів для експорту");
+  const f = b.dataset.fmt;
+  if (f === "csv") {
+    const cols = IMP_COLS[activeTab];
+    save(new Blob(["\uFEFF" + [cols.join(","), ...rows.map(r => cols.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))].join("\r\n")], { type: "text/csv;charset=utf-8" }), `directory_${activeTab}.csv`);
+  } else if (f === "json") {
+    save(new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" }), `directory_${activeTab}.json`);
+  } else if (f === "print") {
+    dom.listContainer.classList.remove("hidden"); toggle(dom.exportModal, false); setTimeout(() => print(), 100); return;
+  } else {
+    b.disabled = true; toast("Формую Word-документ…");
+    try { await exportWord(rows); } catch (err) { setError("Помилка експорту: " + err.message); }
+    b.disabled = false;
+  }
+  toggle(dom.exportModal, false);
+});
+
+function groupForWord(rows) {
+  const m = new Map();
+  if (activeTab === "instruments") {
+    rows.forEach(x => { const k = x.organization_code || "ІНШІ"; (m.get(k) || m.set(k, []).get(k)).push(x); });
+    return [...m.entries()].map(([k, l]) => {
+      const o = DATA.organizations.find(z => z.code === k);
+      return [o ? `${o.code} — ${o.name_uk}` : k, o ? `${o.code} — ${o.name_en}` : k, l];
+    });
+  }
+  if (activeTab === "national") {
+    rows.forEach(x => { const k = Number(x.domain_number) || 0; (m.get(k) || m.set(k, []).get(k)).push(x); });
+    return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([k, l]) => [`${k}. ${domainName(k)}`, `Domain ${k}`, l]);
+  }
+  rows.forEach(x => { const k = x.recommendation_type || "develop"; (m.get(k) || m.set(k, []).get(k)).push(x); });
+  return [...m.entries()].map(([k, l]) => [REC_META[k]?.[1] || k, REC_META[k]?.[2] || k, l]);
+}
+
+async function exportWord(rows) {
+  const d = window.docx;
+  if (!d) return exportDocHtml(rows);
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, AlignmentType: AL, PageOrientation, Footer, PageNumber, BorderStyle, TableOfContents, HeadingLevel } = d;
+  const F = "Times New Roman", B = { style: BorderStyle.SINGLE, size: 4, color: "CBD5E1" }, NB = { top: B, bottom: B, left: B, right: B }, W = [1100, 6900, 7128], FILL = "D9D9D9";
+  const T = (t, o = {}) => new TextRun({ text: String(t ?? ""), font: F, size: 22, ...o });
+  const P = (kids, al, extra = {}) => new Paragraph({ alignment: al, spacing: { after: 60, line: 240 }, children: kids, ...extra });
+  const cell = (kids, w, o = {}) => new TableCell({ width: { size: w, type: WidthType.DXA }, borders: NB, margins: { top: 60, bottom: 60, left: 100, right: 100 }, shading: o.fill ? { type: ShadingType.CLEAR, color: "auto", fill: o.fill } : undefined, children: kids.length ? kids : [new Paragraph({})] });
+  const row = c => new TableRow({ cantSplit: true, children: c });
+  const tbl = (rs, cols) => new Table({ width: { size: cols.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: cols, rows: rs });
+  const C = (t, size, after = 200, bold = true) => new Paragraph({ alignment: AL.CENTER, spacing: { after }, children: [T(t, { size, bold })] });
+  const groups = groupForWord(rows), half = [7564, 7564];
+  const kids = [
+    new Paragraph({ spacing: { before: 1200 }, children: [] }),
+    C("КОНСОЛІДОВАНИЙ ДОВІДНИК", 44, 120), C("СТАНУ ВИКОНАННЯ МІЖНАРОДНИХ ІНСТРУМЕНТІВ", 30, 60), C("У СФЕРІ ВОДНОГО ТРАНСПОРТУ УКРАЇНИ", 30, 500),
+    C("CONSOLIDATED DIRECTORY", 40, 120), C("ON IMPLEMENTATION OF INTERNATIONAL INSTRUMENTS IN WATER TRANSPORT OF UKRAINE", 28, 700),
+    C(`КИЇВ – 2026 (станом на ${DATA.version})`, 26, 0),
+    new Paragraph({ pageBreakBefore: true, children: [] }),
+    C("ЗМІСТ / CONTENT", 28, 200), new TableOfContents("ЗМІСТ", { hyperlink: true, headingStyleRange: "1-1" })
+  ];
+  const fw = l => [P([T(DOC.about[l][0].toUpperCase(), { bold: true })], AL.CENTER), ...DOC.about[l][1].map(t => P([T(t)], AL.JUSTIFIED, { spacing: { after: 120 } }))];
+  kids.push(new Paragraph({ pageBreakBefore: true, children: [] }), tbl([row([cell(fw("uk"), half[0]), cell(fw("en"), half[1])])], half));
+
+  for (const [u, e, list] of groups) {
+    const rs = [row([
+      cell([P([T("Код / Тип", { bold: true })], AL.CENTER)], W[0], { fill: FILL }),
+      cell([P([T(u.toUpperCase(), { bold: true })], AL.CENTER, { heading: HeadingLevel.HEADING_1 })], W[1], { fill: FILL }),
+      cell([P([T(e.toUpperCase(), { bold: true })], AL.CENTER)], W[2], { fill: FILL })
+    ])];
+    for (const x of list) {
+      if (activeTab === "instruments") {
+        rs.push(row([
+          cell([P([T(itemCode(x) || x.organization_code)])], W[0]),
+          cell([P([T(x.title_uk || x.title_original || "")]), ...(x.title_uk && x.title_original ? [P([T(x.title_original, { italics: true, size: 20 })])] : [])], W[1]),
+          cell([P([T(`${ST_UA[x.implementation_status || "unknown"]} · ${x.status_raw || ""}`)]), ...(x.related_national_acts_raw ? [P([T(x.related_national_acts_raw, { size: 20 })])] : [])], W[2])
+        ]));
+      } else if (activeTab === "national") {
+        rs.push(row([
+          cell([P([T(x.act_type || "НПА")])], W[0]),
+          cell([P([T(x.title || "")])], W[1]),
+          cell([P([T([x.issuing_authority, x.act_number, x.act_date].filter(Boolean).join(" · "))])], W[2])
+        ]));
+      } else {
+        rs.push(row([
+          cell([P([T(x.priority ? `Пріоритет ${x.priority}` : "—")])], W[0]),
+          cell([P([T(x.act_title || "")]), ...(x.rationale ? [P([T(x.rationale, { size: 20 })])] : [])], W[1]),
+          cell([P([T(x.related_instrument || "")])], W[2])
+        ]));
+      }
+    }
+    kids.push(new Paragraph({ pageBreakBefore: true, children: [] }), tbl(rs, W));
+  }
+  const nt = l => DOC.notes[l].map((t, i) => P([T(t, { bold: i === 0 })], AL.LEFT));
+  kids.push(new Paragraph({ children: [] }), tbl([row([cell(nt("uk"), half[0]), cell(nt("en"), half[1])])], half));
+  const doc = new Document({
+    creator: "Департамент МВВТ", title: "Консолідований довідник", features: { updateFields: true },
+    styles: { default: { document: { run: { font: F, size: 22 } } }, paragraphStyles: [{ id: "Heading1", name: "heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: F, size: 22, bold: true, color: "000000" }, paragraph: { spacing: { after: 60 } } }] },
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE }, margin: { top: 1417, right: 850, bottom: 850, left: 850 } } },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AL.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: F, size: 22 })] })] }) }, children: kids }]
+  });
+  save(await Packer.toBlob(doc), `Довідник_МВВТ_${activeTab}.docx`);
+  toast("Word збережено");
+}
+function exportDocHtml(rows) {
+  const body = groupForWord(rows).map(([u, e, l]) =>
+    `<br style="page-break-before:always"><table width="100%" border="1" cellspacing="0" cellpadding="4"><tr bgcolor="#D9D9D9"><th>Код</th><th>${esc(u)}</th><th>${esc(e)}</th></tr>` +
+    l.map(x => `<tr valign="top"><td>${esc(itemCode(x) || x.act_type || "")}</td><td>${esc(x.title_uk || x.title || x.act_title || "")}</td><td>${esc(x.title_original || x.issuing_authority || x.rationale || "")}</td></tr>`).join("") + "</table>").join("");
+  save(new Blob([`<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:29.7cm 21cm;mso-page-orientation:landscape;margin:2cm 1.5cm}body{font-family:'Times New Roman';font-size:11pt}</style></head><body><h1 align="center">КОНСОЛІДОВАНИЙ ДОВІДНИК МВВТ</h1>${body}</body></html>`], { type: "application/msword" }), `Довідник_МВВТ_${activeTab}.doc`);
+}
+
+// ---------- Тема, шрифт, годинник, чіпи ----------
+const THEMES = { brand: "#0c2340", light: "#ffffff", dark: "#000000" };
+function setTheme(t) {
+  if (!THEMES[t]) t = "brand";
+  document.documentElement.dataset.theme = t; document.querySelector("meta[name=theme-color]").content = THEMES[t];
+  document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeSet === t));
+  try { localStorage.setItem("dir_theme", t); } catch {}
+}
+document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => setTheme(b.dataset.themeSet)); setTheme(document.documentElement.dataset.theme);
+
+let fs = Number(localStorage.getItem("dir_fs")) || 1;
+function setFs(v) {
+  fs = Math.min(1.6, Math.max(0.8, Math.round(v * 100) / 100));
+  document.documentElement.style.setProperty("--fs", fs); dom.fsReset.textContent = Math.round(fs * 100) + "%";
+  try { localStorage.setItem("dir_fs", fs); } catch {}
+}
+dom.fsDown.onclick = () => setFs(fs - 0.1); dom.fsUp.onclick = () => setFs(fs + 0.1); dom.fsReset.onclick = () => setFs(1); setFs(fs);
+addEventListener("keydown", e => { if (e.ctrlKey && e.altKey && (e.key === "+" || e.key === "=")) setFs(fs + 0.1); if (e.ctrlKey && e.altKey && e.key === "-") setFs(fs - 0.1); });
+
+const kyD = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", weekday: "short", day: "numeric", month: "long", year: "numeric" });
+const kyT = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+const tick = () => { const n = new Date(); dom.kyivTime.textContent = kyT.format(n); dom.kyivDate.textContent = kyD.format(n); };
+tick(); setInterval(tick, 1000);
+
+const fitBars = () => { document.body.style.paddingBottom = dom.siteFooter.offsetHeight + "px"; document.documentElement.style.scrollPaddingTop = dom.siteHeader.offsetHeight + 8 + "px"; };
+const ro = new ResizeObserver(fitBars); ro.observe(dom.siteHeader); ro.observe(dom.siteFooter); fitBars();
+
+function renderChips() {
+  const c = [];
+  if (dom.searchBox.value.trim()) c.push(["q", `«${dom.searchBox.value.trim()}»`]);
+  if (dom.filter1.value) c.push(["f1", `${dom.f1Label.textContent}: ${dom.filter1.value}`]);
+  if (dom.filter2.value) c.push(["f2", ST_UA[dom.filter2.value] || dom.filter2.value]);
+  if (dom.filter3.value) c.push(["f3", MAND_UA[dom.filter3.value] || dom.filter3.value]);
+  if (dom.filter4.value) c.push(["f4", TR_UA[dom.filter4.value] || dom.filter4.value]);
+  if (dom.onlyPinnedCheckbox.checked) c.push(["p", "Закріплені"]);
+  dom.chips.innerHTML = c.map(([k, t]) => `<button data-clear="${k}" class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0f3d6e] font-semibold">${esc(t)} ✕</button>`).join("");
+}
+dom.chips.onclick = e => {
+  const k = e.target.closest("[data-clear]")?.dataset.clear; if (!k) return;
+  ({ q: () => dom.searchBox.value = "", f1: () => dom.filter1.value = "", f2: () => dom.filter2.value = "", f3: () => dom.filter3.value = "", f4: () => dom.filter4.value = "", p: () => dom.onlyPinnedCheckbox.checked = false })[k]();
+  syncUrl(); render();
+};
+dom.shareBtn.onclick = () => navigator.clipboard?.writeText(location.href).then(() => toast("Посилання на вибірку скопійовано"));
+dom.errorBanner.onclick = e => { if (e.target.id === "retryBtn") load(); };
+addEventListener("scroll", () => dom.upBtn.classList.toggle("hidden", scrollY < 600), { passive: true });
+dom.upBtn.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+
+if (M.animate && !reduce) M.animate(".hv", { opacity: [0, 1], transform: ["translateY(18px)", "none"] }, { delay: M.stagger ? M.stagger(0.12) : 0, duration: 0.6 });
+if (matchMedia("(max-width:767px)").matches) dom.viewModeBtn.click();
+
+(async () => {
+  readUrl();
+  try {
+    session = (await sb.auth.getSession()).data.session || null;
+    sb.auth.onAuthStateChange((_e, s) => { session = s || null; syncAuth(); });
+  } catch {}
+  syncAuth();
+  await load();
+})();
 </script>
 </body>
 </html>
