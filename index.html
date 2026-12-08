@@ -515,9 +515,33 @@ mark{background:var(--mark-bg);color:var(--mark-text);border-radius:3px;padding:
 <script>
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 50;
-const CANDIDATE_URLS = ["./directory_3.json", "./directory_2.json", "./directory.json"];
+const CANDIDATE_URLS = ["./directory.json"];
+
+  async function loadDirectoryData() {
+  let lastError = null;
+
+  for (const url of CANDIDATE_URLS) {
+    try {
+      const res = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} для ${url}`);
+      }
+      const data = await res.json();
+      if (!data || !Array.isArray(data.instruments)) {
+        throw new Error(`У ${url} відсутній коректний масив "instruments"`);
+      }
+      return data;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError || new Error("Невідома помилка завантаження JSON");
+}
+  
 const UKR_ALPHABET = ["А","Б","В","Г","Ґ","Д","Е","Є","Ж","З","И","І","Ї","Й","К","Л","М","Н","О","П","Р","С","Т","У","Ф","Х","Ц","Ч","Ш","Щ","Ю","Я"];
 
+  
 const STATUS_UA = {
   implemented: "Імплементовано",
   partial: "Частково",
@@ -1081,7 +1105,7 @@ async function init() {
     renderRecommendations();
   } catch (err) {
     $("syncStatus").textContent = "Помилка завантаження JSON";
-    $("errorBanner").textContent = `Не вдалося завантажити directory_3.json (або directory_2.json / directory.json). Перевірте наявність та валідність JSON поруч із index.html. Деталі: ${err.message}`;
+    $("errorBanner").textContent = `Не вдалося завантажити directory.json. Перевірте наявність файлу поруч із index.html та його валідність. Деталі: ${err.message}`;
     $("errorBanner").classList.remove("hidden");
   }
 }
