@@ -516,7 +516,13 @@ mark{background:var(--mark-bg);color:var(--mark-text);border-radius:3px;padding:
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 50;
 const CANDIDATE_URLS = ["./directory.json"];
-
+const raw = await res.json();
+const data = Array.isArray(raw) ? { instruments: raw } : raw;
+if (!data || !Array.isArray(data.instruments)) {
+  throw new Error(`У ${url} відсутній коректний масив "instruments"`);
+}
+return data;
+  
   async function loadDirectoryData() {
   let lastError = null;
 
@@ -1089,7 +1095,8 @@ async function init() {
   if (params.get("org")) $("orgSelect").value = params.get("org");
 
   try {
-    DATA = await fetchFirstAvailable(CANDIDATE_URLS);
+    const rawData = await fetchFirstAvailable(CANDIDATE_URLS);
+    DATA = Array.isArray(rawData) ? { instruments: rawData } : rawData;
     if (!Array.isArray(DATA.instruments)) throw new Error("У JSON відсутній масив instruments");
     allItems = DATA.instruments;
 
