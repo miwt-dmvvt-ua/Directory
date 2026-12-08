@@ -32,7 +32,7 @@ jobs:
           python scripts/prepare_deploy.py
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v7
         with:
           path: ./dist
 
