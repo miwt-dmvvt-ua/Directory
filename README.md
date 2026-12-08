@@ -10,6 +10,6 @@
 
 ## Розгортання на GitHub Pages
 
-1. Завантажте `index.html`, `directory.json` та `.github/workflows/deploy.yml` у гілку `main` репозиторію.
+1. Завантажте `index.html`, `directory.json`, `directory_instruments_2.json` та `.github/workflows/deploy.yml` у гілку `main` репозиторію.
 2. У налаштуваннях репозиторію перейдіть у **Settings → Pages** та оберіть джерело **GitHub Actions**.
 3. Дочекайтеся завершення workflow `Deploy Directory to GitHub Pages` і відкрийте опубліковану сторінку.
