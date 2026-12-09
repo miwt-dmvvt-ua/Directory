@@ -359,6 +359,7 @@ mark{background:var(--mark-bg);color:var(--mark-text);border-radius:3px;padding:
   .table-wrap{display:block!important;border:0}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <a href="#searchBox" class="sr-only">До пошуку</a>
@@ -403,7 +404,7 @@ mark{background:var(--mark-bg);color:var(--mark-text);border-radius:3px;padding:
    <button id="langModeBtn" type="button" class="h-btn" title="Переключити відображення назв">UA + Оригінал</button>
    <button id="exportBtn" type="button" class="btn-gold">⤓ Експорт</button>
     <button id="adminAddBtn" type="button" class="btn-navy hidden">+ Додати</button>
-    <button id="adminSaveJsonBtn" type="button" class="h-btn hidden" title="Завантажити оновлений directory.json">💾 Зберегти JSON</button>
+    <button id="adminSaveJsonBtn" type="button" class="h-btn hidden" title="Завантажити початковий directory.json у Supabase або синхронізувати">☁️ Синхронізувати БД</button>
     <button id="adminAuthBtn" type="button" class="h-btn" title="Авторизація для редагування">🔒 Редагування</button>
   </div>
  </div>
@@ -668,50 +669,118 @@ const CANDIDATE_URLS = ["./directory.json"];
 }
   
 
+// Конфігурація Supabase (підставте ваш Project URL та anon public key)
+const SUPABASE_URL = "https://bwbbchtyrjuapmgffwnb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_QN5a5daGNsZSsj8jG7kUTA_RA3osyNZ";
+const SUPABASE_TABLE = "directory_instruments";
+
 const AUTH_EMAIL = "admin@supabase.in";
 const AUTH_PASS_SHA256 = "b5da609b4b45c06d0f12f4f5e675df6da0b129b01e1cb1cd538348ccb3d1bc31";
-const GH_OWNER = "miwt-dmvvt-ua";
-const GH_REPO = "Directory";
-const GH_PATH = "directory.json";
-const GH_BRANCH = "main";
 const SESSION_AUTH_KEY = "dir_admin_session_v1";
-const LOCAL_GH_TOKEN_KEY = "dir_gh_pat_local_v1";
 const LOCAL_ITEMS_KEY = "dir_admin_items_v1";
-let isAdmin = sessionStorage.getItem(SESSION_AUTH_KEY) === "1";
-let ghTokenRuntime = "";
-try {
-  ghTokenRuntime = (localStorage.getItem(LOCAL_GH_TOKEN_KEY) || "").trim();
-} catch (_) {}
 
-function getGitHubToken(forcePrompt = false) {
-  let existing = ghTokenRuntime;
-  if (!existing) {
-    try {
-      existing = (localStorage.getItem(LOCAL_GH_TOKEN_KEY) || "").trim();
-    } catch (_) {}
-  }
-  if (existing && !forcePrompt) {
-    ghTokenRuntime = existing;
-    return existing;
-  }
-  const entered = window.prompt(
-    "Введіть GitHub Personal Access Token (classic) з правом доступу repo (збережеться в цьому браузері та більше не запитуватиметься):",
-    existing
-  );
-  if (entered === null) return "";
-  const cleaned = entered.trim();
-  if (cleaned) {
-    ghTokenRuntime = cleaned;
-    try {
-      localStorage.setItem(LOCAL_GH_TOKEN_KEY, cleaned);
-    } catch (_) {}
-  }
-  return cleaned;
-}
+const hasSupabaseConfig =
+  SUPABASE_URL &&
+  SUPABASE_ANON_KEY &&
+  !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+  !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_PUBLIC_KEY") &&
+  window.supabase &&
+  typeof window.supabase.createClient === "function";
+
+const sbClient = hasSupabaseConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let isAdmin = sessionStorage.getItem(SESSION_AUTH_KEY) === "1";
 
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function normalizeDbRow(row) {
+  return {
+    id: row.id,
+    organization_code: row.organization_code,
+    section_code: row.section_code ?? null,
+    item_number: row.item_number ?? row.section_code ?? null,
+    instrument_type: row.instrument_type ?? null,
+    implementation_status: row.implementation_status ?? null,
+    mandatory_status: row.mandatory_status ?? null,
+    ukraine_participation: row.ukraine_participation ?? null,
+    translation_status: row.translation_status ?? null,
+    effective_date: row.effective_date ?? null,
+    title_uk: row.title_uk ?? null,
+    title_original: row.title_original ?? null,
+    status_raw: row.status_raw ?? null,
+    related_national_acts_raw: row.related_national_acts_raw ?? null,
+    notes: row.notes ?? null,
+    source_page: row.source_page ?? null,
+    source_version: row.source_version ?? null
+  };
+}
+
+function toDbRecord(item, fallbackIdx = 0) {
+  const stableId = item.id || `${(item.organization_code || "inst").toLowerCase()}-${item.section_code || fallbackIdx}-${(item.title_original || item.title_uk || "").slice(0, 32)}`;
+  return {
+    id: String(stableId),
+    organization_code: item.organization_code || "IMO",
+    section_code: item.section_code || null,
+    item_number: item.item_number || item.section_code || null,
+    instrument_type: item.instrument_type || null,
+    implementation_status: item.implementation_status || null,
+    mandatory_status: item.mandatory_status || null,
+    ukraine_participation: item.ukraine_participation || null,
+    translation_status: item.translation_status || null,
+    effective_date: item.effective_date || null,
+    title_uk: item.title_uk || null,
+    title_original: item.title_original || "",
+    status_raw: item.status_raw || null,
+    related_national_acts_raw: item.related_national_acts_raw || null,
+    notes: item.notes || null,
+    source_page: item.source_page != null && item.source_page !== "" ? Number(item.source_page) : null,
+    source_version: item.source_version || DATA.version || "2026-07-30",
+    updated_at: new Date().toISOString()
+  };
+}
+
+async function fetchAllFromSupabase() {
+  if (!sbClient) return null;
+  const pageSize = 1000;
+  let from = 0;
+  const rows = [];
+  while (true) {
+    const { data, error } = await sbClient
+      .from(SUPABASE_TABLE)
+      .select("*")
+      .range(from, from + pageSize - 1);
+    if (error) throw new Error(`Supabase SELECT: ${error.message}`);
+    if (!data || !data.length) break;
+    rows.push(...data.map(normalizeDbRow));
+    if (data.length < pageSize) break;
+    from += pageSize;
+  }
+  return rows;
+}
+
+async function upsertInstrumentToSupabase(item) {
+  if (!sbClient) return false;
+  const record = toDbRecord(item);
+  const { error } = await sbClient
+    .from(SUPABASE_TABLE)
+    .upsert(record, { onConflict: "id" });
+  if (error) throw new Error(`Supabase UPSERT: ${error.message}`);
+  return true;
+}
+
+async function syncAllItemsToSupabase(items, onProgress) {
+  if (!sbClient) throw new Error("Supabase не налаштовано (вкажіть SUPABASE_URL та SUPABASE_ANON_KEY у коді index.html).");
+  const chunkSize = 200;
+  for (let i = 0; i < items.length; i += chunkSize) {
+    const chunk = items.slice(i, i + chunkSize).map((item, idx) => toDbRecord(item, i + idx));
+    const { error } = await sbClient
+      .from(SUPABASE_TABLE)
+      .upsert(chunk, { onConflict: "id" });
+    if (error) throw new Error(`Supabase BATCH UPSERT (${i}..${i + chunk.length}): ${error.message}`);
+    if (onProgress) onProgress(Math.min(i + chunk.length, items.length), items.length);
+  }
 }
 
 function updateAdminUI() {
@@ -721,10 +790,13 @@ function updateAdminUI() {
   if (allItems.length) renderResults();
 }
 
-$("adminAuthBtn").onclick = () => {
+$("adminAuthBtn").onclick = async () => {
   if (isAdmin) {
     isAdmin = false;
     sessionStorage.removeItem(SESSION_AUTH_KEY);
+    if (sbClient) {
+      try { await sbClient.auth.signOut(); } catch (_) {}
+    }
     updateAdminUI();
     toast("Режим редагування вимкнено");
   } else {
@@ -738,9 +810,37 @@ $("authClose").onclick = () => $("authModal").classList.remove("open");
 
 $("authForm").onsubmit = async (e) => {
   e.preventDefault();
-  const email = $("authEmail").value.trim().toLowerCase();
-  const passHash = await sha256Hex($("authPass").value);
-  if (email === AUTH_EMAIL && passHash === AUTH_PASS_SHA256) {
+  const emailInput = $("authEmail").value.trim().toLowerCase();
+  const passInput = $("authPass").value;
+  const passHash = await sha256Hex(passInput);
+
+  if (sbClient) {
+    const { data, error } = await sbClient.auth.signInWithPassword({
+      email: emailInput,
+      password: passInput
+    });
+    if (!error && data?.user) {
+      isAdmin = true;
+      sessionStorage.setItem(SESSION_AUTH_KEY, "1");
+      $("authModal").classList.remove("open");
+      updateAdminUI();
+      toast("Вхід у Supabase виконано");
+      return;
+    }
+    if (emailInput === AUTH_EMAIL && passHash === AUTH_PASS_SHA256) {
+      isAdmin = true;
+      sessionStorage.setItem(SESSION_AUTH_KEY, "1");
+      $("authModal").classList.remove("open");
+      updateAdminUI();
+      toast("Локальний вхід підтверджено (для запису в БД створіть користувача в Supabase Auth)");
+      return;
+    }
+    $("authError").textContent = error?.message || "Невірний e-mail або пароль.";
+    $("authError").classList.remove("hidden");
+    return;
+  }
+
+  if (emailInput === AUTH_EMAIL && passHash === AUTH_PASS_SHA256) {
     isAdmin = true;
     sessionStorage.setItem(SESSION_AUTH_KEY, "1");
     $("authModal").classList.remove("open");
@@ -777,137 +877,106 @@ function openEditModal(key) {
 $("adminAddBtn").onclick = () => openEditModal(null);
 $("editClose").onclick = $("editCancelBtn").onclick = () => $("editModal").classList.remove("open");
 
-$("editForm").onsubmit = (e) => {
+$("editForm").onsubmit = async (e) => {
   e.preventDefault();
   if (!isAdmin) return;
-  const key = $("editKey").value;
-  const payload = {
-    organization_code: $("editOrg").value,
-    section_code: $("editSection").value.trim() || null,
-    item_number: $("editSection").value.trim() || null,
-    instrument_type: $("editType").value,
-    title_uk: $("editTitleUk").value.trim() || null,
-    title_original: $("editTitleOrig").value.trim(),
-    implementation_status: $("editImpl").value === "unknown" ? null : $("editImpl").value,
-    translation_status: $("editTrans").value || null,
-    effective_date: $("editEffDate").value || null,
-    mandatory_status: $("editMand").value || null,
-    ukraine_participation: $("editPart").value || null,
-    source_page: $("editPage").value ? Number($("editPage").value) : null,
-    status_raw: $("editStatusRaw").value.trim() || null,
-    related_national_acts_raw: $("editActs").value.trim() || null,
-    notes: $("editNotes").value.trim() || null,
-    source_version: DATA.version || "2026-07-30"
-  };
-  if (key) {
-    const idx = allItems.findIndex(x => itemKey(x) === key);
-    if (idx !== -1) allItems[idx] = { ...allItems[idx], ...payload };
-    toast("Запис оновлено");
-  } else {
-    payload.id = `inst-${payload.organization_code.toLowerCase()}-${Date.now()}`;
-    allItems.unshift(payload);
-    toast("Новий запис додано");
+  const submitBtn = e.submitter || $("editForm").querySelector('button[type="submit"]');
+  const prevBtnText = submitBtn ? submitBtn.textContent : "";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "⏳ Збереження...";
   }
-  DATA.instruments = allItems;
-  try { localStorage.setItem(LOCAL_ITEMS_KEY, JSON.stringify(allItems)); } catch (_) {}
-  $("editModal").classList.remove("open");
-  $("syncStatus").textContent = `Актуально • ${allItems.length} інструментів`;
-  renderKPIs();
-  applyFilters();
-};
 
-function toBase64Utf8(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin);
-}
+  try {
+    const key = $("editKey").value;
+    const existingItem = key ? allItems.find(x => itemKey(x) === key) : null;
+    const payload = {
+      organization_code: $("editOrg").value,
+      section_code: $("editSection").value.trim() || null,
+      item_number: $("editSection").value.trim() || null,
+      instrument_type: $("editType").value,
+      title_uk: $("editTitleUk").value.trim() || null,
+      title_original: $("editTitleOrig").value.trim(),
+      implementation_status: $("editImpl").value === "unknown" ? null : $("editImpl").value,
+      translation_status: $("editTrans").value || null,
+      effective_date: $("editEffDate").value || null,
+      mandatory_status: $("editMand").value || null,
+      ukraine_participation: $("editPart").value || null,
+      source_page: $("editPage").value ? Number($("editPage").value) : null,
+      status_raw: $("editStatusRaw").value.trim() || null,
+      related_national_acts_raw: $("editActs").value.trim() || null,
+      notes: $("editNotes").value.trim() || null,
+      source_version: DATA.version || "2026-07-30"
+    };
 
-async function pushDirectoryJsonToGitHub(payloadObj, tokenOverride = "") {
-  const token = (tokenOverride || getGitHubToken(false)).trim();
-  if (!token) {
-    throw new Error("GitHub Personal Access Token не вказано або скасовано введення.");
-  }
-  const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
-  const headers = {
-    "Authorization": `Bearer ${token}`,
-    "Accept": "application/vnd.github+json",
-    "Content-Type": "application/json"
-  };
-
-  let sha;
-  const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}&t=${Date.now()}`, {
-    headers,
-    cache: "no-store"
-  });
-  if (getRes.ok) {
-    const fileInfo = await getRes.json();
-    sha = fileInfo.sha;
-  } else if (getRes.status === 404) {
-    const blobRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/trees/${encodeURIComponent(GH_BRANCH)}?recursive=1&t=${Date.now()}`, {
-      headers,
-      cache: "no-store"
-    });
-    if (blobRes.ok) {
-      const treeData = await blobRes.json();
-      const found = (treeData.tree || []).find(t => t.path === GH_PATH && t.type === "blob");
-      if (found) sha = found.sha;
+    let savedRecord;
+    if (existingItem) {
+      savedRecord = {
+        ...existingItem,
+        ...payload,
+        id: existingItem.id || itemKey(existingItem)
+      };
+      const idx = allItems.findIndex(x => itemKey(x) === key);
+      if (idx !== -1) allItems[idx] = savedRecord;
+    } else {
+      savedRecord = {
+        ...payload,
+        id: `inst-${payload.organization_code.toLowerCase()}-${Date.now()}`
+      };
+      allItems.unshift(savedRecord);
     }
-  } else {
-    const errText = await getRes.text();
-    throw new Error(`Помилка отримання файлу з GitHub (${getRes.status}): ${errText}`);
+
+    if (sbClient) {
+      await upsertInstrumentToSupabase(savedRecord);
+      try { localStorage.removeItem(LOCAL_ITEMS_KEY); } catch (_) {}
+      toast(existingItem ? "Оновлено в Supabase" : "Додано до Supabase");
+    } else {
+      try { localStorage.setItem(LOCAL_ITEMS_KEY, JSON.stringify(allItems)); } catch (_) {}
+      toast(existingItem ? "Запис оновлено локально" : "Новий запис додано локально");
+    }
+
+    DATA.instruments = allItems;
+    $("editModal").classList.remove("open");
+    $("syncStatus").textContent = `${sbClient ? "Supabase • " : ""}${allItems.length} інструментів`;
+    renderKPIs();
+    applyFilters();
+  } catch (err) {
+    alert(`Не вдалося зберегти запис: ${err.message}`);
+    toast("Помилка збереження");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = prevBtnText;
+    }
   }
-
-  const jsonText = JSON.stringify(payloadObj, null, 2) + "\n";
-  const body = {
-    message: `Update directory.json (${new Date().toISOString().slice(0, 19).replace("T", " ")})`,
-    content: toBase64Utf8(jsonText),
-    branch: GH_BRANCH
-  };
-  if (sha) body.sha = sha;
-
-  const putRes = await fetch(apiUrl, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(body)
-  });
-
-  if (!putRes.ok) {
-    const errText = await putRes.text();
-    throw new Error(`Помилка запису в GitHub (${putRes.status}): ${errText}`);
-  }
-  return await putRes.json();
-}
+};
 
 $("adminSaveJsonBtn").onclick = async () => {
   const btn = $("adminSaveJsonBtn");
   const prevLabel = btn.textContent;
   try {
-    let token = getGitHubToken(false);
-    if (!token) {
-      toast("Збереження скасовано: токен не вказано");
+    if (!sbClient) {
+      alert("Підключіть Supabase (вкажіть SUPABASE_URL та SUPABASE_ANON_KEY у коді index.html) для синхронізації з базою.");
       return;
     }
     btn.disabled = true;
-    btn.textContent = "⏳ Збереження в GitHub...";
-    toast("Оновлюємо directory.json у репозиторії GitHub...");
-    const exportPayload = { ...DATA, instruments: allItems };
-    try {
-      await pushDirectoryJsonToGitHub(exportPayload, token);
-    } catch (firstErr) {
-      const isAuthErr = /\b(401|403)\b|Bad credentials/i.test(firstErr.message || "");
-      if (!isAuthErr) throw firstErr;
-      try { localStorage.removeItem(LOCAL_GH_TOKEN_KEY); } catch (_) {}
-      ghTokenRuntime = "";
-      token = getGitHubToken(true);
-      if (!token) throw firstErr;
-      await pushDirectoryJsonToGitHub(exportPayload, token);
+    btn.textContent = "⏳ Завантаження в БД...";
+    await syncAllItemsToSupabase(allItems, (done, total) => {
+      btn.textContent = `⏳ ${done} / ${total}...`;
+    });
+    const fresh = await fetchAllFromSupabase();
+    if (Array.isArray(fresh) && fresh.length) {
+      allItems = fresh;
+      DATA.instruments = allItems;
+      try { localStorage.removeItem(LOCAL_ITEMS_KEY); } catch (_) {}
+      renderKPIs();
+      applyFilters();
     }
-    try { localStorage.removeItem(LOCAL_ITEMS_KEY); } catch (_) {}
-    toast("directory.json успішно закомічено на GitHub! Очікуйте завершення деплою.");
+    $("syncStatus").textContent = `Supabase • ${allItems.length} інструментів`;
+    toast(`Успішно синхронізовано ${allItems.length} записів із Supabase`);
   } catch (err) {
-    alert(`Не вдалося зберегти directory.json у GitHub: ${err.message}`);
-    toast("Помилка збереження у GitHub");
+    alert(`Помилка синхронізації з Supabase: ${err.message}`);
+    toast("Помилка синхронізації");
   } finally {
     btn.disabled = false;
     btn.textContent = prevLabel;
@@ -1470,14 +1539,36 @@ async function init() {
     const rawData = await fetchFirstAvailable(CANDIDATE_URLS);
     DATA = Array.isArray(rawData) ? { instruments: rawData } : rawData;
     if (!Array.isArray(DATA.instruments)) throw new Error("У JSON відсутній масив instruments");
-    const savedLocal = localStorage.getItem(LOCAL_ITEMS_KEY);
-    allItems = savedLocal ? JSON.parse(savedLocal) : DATA.instruments;
+
+    if (sbClient) {
+      try {
+        const { data: sessionData } = await sbClient.auth.getSession();
+        if (sessionData?.session?.user) {
+          isAdmin = true;
+          sessionStorage.setItem(SESSION_AUTH_KEY, "1");
+        }
+      } catch (_) {}
+
+      const dbItems = await fetchAllFromSupabase();
+      if (Array.isArray(dbItems) && dbItems.length > 0) {
+        allItems = dbItems;
+      } else {
+        allItems = DATA.instruments;
+        if (isAdmin && allItems.length > 0) {
+          await syncAllItemsToSupabase(allItems);
+        }
+      }
+    } else {
+      const savedLocal = localStorage.getItem(LOCAL_ITEMS_KEY);
+      allItems = savedLocal ? JSON.parse(savedLocal) : DATA.instruments;
+    }
+
     DATA.instruments = allItems;
     updateAdminUI();
 
     if (DATA.title_uk) $("heroTitle").textContent = DATA.title_uk;
     if (DATA.version) $("versionBadge").textContent = `Київ • 2026 • редакція ${DATA.version}`;
-    $("syncStatus").textContent = `Актуально • ${allItems.length} інструментів`;
+    $("syncStatus").textContent = `${sbClient ? "Supabase • " : "Актуально • "}${allItems.length} інструментів`;
 
     buildControls();
     if (params.get("org")) $("orgSelect").value = params.get("org");
