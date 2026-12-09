@@ -675,26 +675,36 @@ const GH_REPO = "Directory";
 const GH_PATH = "directory.json";
 const GH_BRANCH = "main";
 const SESSION_AUTH_KEY = "dir_admin_session_v1";
-const SESSION_GH_TOKEN_KEY = "dir_gh_pat_session_v1";
+const LOCAL_GH_TOKEN_KEY = "dir_gh_pat_local_v1";
 const LOCAL_ITEMS_KEY = "dir_admin_items_v1";
 let isAdmin = sessionStorage.getItem(SESSION_AUTH_KEY) === "1";
-let ghTokenRuntime = sessionStorage.getItem(SESSION_GH_TOKEN_KEY) || "";
+let ghTokenRuntime = "";
+try {
+  ghTokenRuntime = (localStorage.getItem(LOCAL_GH_TOKEN_KEY) || "").trim();
+} catch (_) {}
 
 function getGitHubToken(forcePrompt = false) {
-  const existing = (ghTokenRuntime || sessionStorage.getItem(SESSION_GH_TOKEN_KEY) || "").trim();
+  let existing = ghTokenRuntime;
+  if (!existing) {
+    try {
+      existing = (localStorage.getItem(LOCAL_GH_TOKEN_KEY) || "").trim();
+    } catch (_) {}
+  }
   if (existing && !forcePrompt) {
     ghTokenRuntime = existing;
     return existing;
   }
   const entered = window.prompt(
-    "Введіть GitHub Personal Access Token (classic) з правом доступу repo для збереження directory.json (збережеться лише в поточній сесії браузера):",
+    "Введіть GitHub Personal Access Token (classic) з правом доступу repo (збережеться в цьому браузері та більше не запитуватиметься):",
     existing
   );
   if (entered === null) return "";
   const cleaned = entered.trim();
   if (cleaned) {
     ghTokenRuntime = cleaned;
-    sessionStorage.setItem(SESSION_GH_TOKEN_KEY, cleaned);
+    try {
+      localStorage.setItem(LOCAL_GH_TOKEN_KEY, cleaned);
+    } catch (_) {}
   }
   return cleaned;
 }
@@ -887,7 +897,7 @@ $("adminSaveJsonBtn").onclick = async () => {
     } catch (firstErr) {
       const isAuthErr = /\b(401|403)\b|Bad credentials/i.test(firstErr.message || "");
       if (!isAuthErr) throw firstErr;
-      sessionStorage.removeItem(SESSION_GH_TOKEN_KEY);
+      try { localStorage.removeItem(LOCAL_GH_TOKEN_KEY); } catch (_) {}
       ghTokenRuntime = "";
       token = getGitHubToken(true);
       if (!token) throw firstErr;
