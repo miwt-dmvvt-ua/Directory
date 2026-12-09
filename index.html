@@ -670,14 +670,34 @@ const CANDIDATE_URLS = ["./directory.json"];
 
 const AUTH_EMAIL = "admin@supabase.in";
 const AUTH_PASS_SHA256 = "b5da609b4b45c06d0f12f4f5e675df6da0b129b01e1cb1cd538348ccb3d1bc31";
-const GH_TOKEN = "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";
 const GH_OWNER = "miwt-dmvvt-ua";
 const GH_REPO = "Directory";
 const GH_PATH = "directory.json";
 const GH_BRANCH = "main";
 const SESSION_AUTH_KEY = "dir_admin_session_v1";
+const SESSION_GH_TOKEN_KEY = "dir_gh_pat_session_v1";
 const LOCAL_ITEMS_KEY = "dir_admin_items_v1";
 let isAdmin = sessionStorage.getItem(SESSION_AUTH_KEY) === "1";
+let ghTokenRuntime = sessionStorage.getItem(SESSION_GH_TOKEN_KEY) || "";
+
+function getGitHubToken(forcePrompt = false) {
+  const existing = (ghTokenRuntime || sessionStorage.getItem(SESSION_GH_TOKEN_KEY) || "").trim();
+  if (existing && !forcePrompt) {
+    ghTokenRuntime = existing;
+    return existing;
+  }
+  const entered = window.prompt(
+    "Введіть GitHub Personal Access Token (classic) з правом доступу repo для збереження directory.json (збережеться лише в поточній сесії браузера):",
+    existing
+  );
+  if (entered === null) return "";
+  const cleaned = entered.trim();
+  if (cleaned) {
+    ghTokenRuntime = cleaned;
+    sessionStorage.setItem(SESSION_GH_TOKEN_KEY, cleaned);
+  }
+  return cleaned;
+}
 
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -793,13 +813,14 @@ function toBase64Utf8(str) {
   return btoa(bin);
 }
 
-async function pushDirectoryJsonToGitHub(payloadObj) {
-  if (!GH_TOKEN) {
-    throw new Error("Токен GitHub не вказано");
+async function pushDirectoryJsonToGitHub(payloadObj, tokenOverride = "") {
+  const token = (tokenOverride || getGitHubToken(false)).trim();
+  if (!token) {
+    throw new Error("GitHub Personal Access Token не вказано або скасовано введення.");
   }
   const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
   const headers = {
-    "Authorization": `Bearer ${GH_TOKEN}`,
+    "Authorization": `Bearer ${token}`,
     "Accept": "application/vnd.github+json",
     "Content-Type": "application/json"
   };
@@ -812,7 +833,17 @@ async function pushDirectoryJsonToGitHub(payloadObj) {
   if (getRes.ok) {
     const fileInfo = await getRes.json();
     sha = fileInfo.sha;
-  } else if (getRes.status !== 404) {
+  } else if (getRes.status === 404) {
+    const blobRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/trees/${encodeURIComponent(GH_BRANCH)}?recursive=1&t=${Date.now()}`, {
+      headers,
+      cache: "no-store"
+    });
+    if (blobRes.ok) {
+      const treeData = await blobRes.json();
+      const found = (treeData.tree || []).find(t => t.path === GH_PATH && t.type === "blob");
+      if (found) sha = found.sha;
+    }
+  } else {
     const errText = await getRes.text();
     throw new Error(`Помилка отримання файлу з GitHub (${getRes.status}): ${errText}`);
   }
@@ -842,11 +873,26 @@ $("adminSaveJsonBtn").onclick = async () => {
   const btn = $("adminSaveJsonBtn");
   const prevLabel = btn.textContent;
   try {
+    let token = getGitHubToken(false);
+    if (!token) {
+      toast("Збереження скасовано: токен не вказано");
+      return;
+    }
     btn.disabled = true;
     btn.textContent = "⏳ Збереження в GitHub...";
     toast("Оновлюємо directory.json у репозиторії GitHub...");
     const exportPayload = { ...DATA, instruments: allItems };
-    await pushDirectoryJsonToGitHub(exportPayload);
+    try {
+      await pushDirectoryJsonToGitHub(exportPayload, token);
+    } catch (firstErr) {
+      const isAuthErr = /\b(401|403)\b|Bad credentials/i.test(firstErr.message || "");
+      if (!isAuthErr) throw firstErr;
+      sessionStorage.removeItem(SESSION_GH_TOKEN_KEY);
+      ghTokenRuntime = "";
+      token = getGitHubToken(true);
+      if (!token) throw firstErr;
+      await pushDirectoryJsonToGitHub(exportPayload, token);
+    }
     try { localStorage.removeItem(LOCAL_ITEMS_KEY); } catch (_) {}
     toast("directory.json успішно закомічено на GitHub! Очікуйте завершення деплою.");
   } catch (err) {
