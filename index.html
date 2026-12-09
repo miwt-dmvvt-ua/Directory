@@ -670,6 +670,11 @@ const CANDIDATE_URLS = ["./directory.json"];
 
 const AUTH_EMAIL = "admin@supabase.in";
 const AUTH_PASS_SHA256 = "b5da609b4b45c06d0f12f4f5e675df6da0b129b01e1cb1cd538348ccb3d1bc31";
+const GH_TOKEN = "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";
+const GH_OWNER = "miwt-dmvvt-ua";
+const GH_REPO = "Directory";
+const GH_PATH = "directory.json";
+const GH_BRANCH = "main";
 const SESSION_AUTH_KEY = "dir_admin_session_v1";
 const LOCAL_ITEMS_KEY = "dir_admin_items_v1";
 let isAdmin = sessionStorage.getItem(SESSION_AUTH_KEY) === "1";
@@ -781,11 +786,76 @@ $("editForm").onsubmit = (e) => {
   applyFilters();
 };
 
-$("adminSaveJsonBtn").onclick = () => {
-  const exportPayload = { ...DATA, instruments: allItems };
-  const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json;charset=utf-8" });
-  downloadBlob(blob, "directory.json");
-  toast("Файл directory.json збережено");
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function pushDirectoryJsonToGitHub(payloadObj) {
+  if (!GH_TOKEN) {
+    throw new Error("Токен GitHub не вказано");
+  }
+  const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
+  const headers = {
+    "Authorization": `Bearer ${GH_TOKEN}`,
+    "Accept": "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+
+  let sha;
+  const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}&t=${Date.now()}`, {
+    headers,
+    cache: "no-store"
+  });
+  if (getRes.ok) {
+    const fileInfo = await getRes.json();
+    sha = fileInfo.sha;
+  } else if (getRes.status !== 404) {
+    const errText = await getRes.text();
+    throw new Error(`Помилка отримання файлу з GitHub (${getRes.status}): ${errText}`);
+  }
+
+  const jsonText = JSON.stringify(payloadObj, null, 2) + "\n";
+  const body = {
+    message: `Update directory.json (${new Date().toISOString().slice(0, 19).replace("T", " ")})`,
+    content: toBase64Utf8(jsonText),
+    branch: GH_BRANCH
+  };
+  if (sha) body.sha = sha;
+
+  const putRes = await fetch(apiUrl, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body)
+  });
+
+  if (!putRes.ok) {
+    const errText = await putRes.text();
+    throw new Error(`Помилка запису в GitHub (${putRes.status}): ${errText}`);
+  }
+  return await putRes.json();
+}
+
+$("adminSaveJsonBtn").onclick = async () => {
+  const btn = $("adminSaveJsonBtn");
+  const prevLabel = btn.textContent;
+  try {
+    btn.disabled = true;
+    btn.textContent = "⏳ Збереження в GitHub...";
+    toast("Оновлюємо directory.json у репозиторії GitHub...");
+    const exportPayload = { ...DATA, instruments: allItems };
+    await pushDirectoryJsonToGitHub(exportPayload);
+    try { localStorage.removeItem(LOCAL_ITEMS_KEY); } catch (_) {}
+    toast("directory.json успішно закомічено на GitHub! Очікуйте завершення деплою.");
+  } catch (err) {
+    alert(`Не вдалося зберегти directory.json у GitHub: ${err.message}`);
+    toast("Помилка збереження у GitHub");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prevLabel;
+  }
 };
 
 const UKR_ALPHABET = ["А","Б","В","Г","Ґ","Д","Е","Є","Ж","З","И","І","Ї","Й","К","Л","М","Н","О","П","Р","С","Т","У","Ф","Х","Ц","Ч","Ш","Щ","Ю","Я"];
